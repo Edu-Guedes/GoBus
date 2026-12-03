@@ -1,19 +1,17 @@
 {% extends "base.html" %}
-
+{% block header %}{% endblock %}
 {% block footer %}{% endblock %}
-
 {% block content %}
-  <p class="hint" style="font-size:.85rem">Escolha o passageiro para abrir a área dele.</p>
-
-  {% for p in passageiros %}
-    <a class="card line-top" style="align-items:center" href="{% url 'passageiros:inicio' p.id %}">
-      <div>
-        <b>{{ p.nome }}</b>
-        <p class="hint" style="margin:2px 0 0">{{ p.get_vinculo_display }} • {{ p.cpf }}</p>
-      </div>
-      <span class="pill {{ p.situacao }}">{{ p.get_situacao_display }}</span>
-    </a>
-  {% empty %}
-    <div class="info">ⓘ Nenhum passageiro cadastrado. Cadastre pelo painel <a href="/admin/"><b>/admin/</b></a>.</div>
-  {% endfor %}
+<div class="welcome">
+  <div class="brand-mark">🚌</div>
+  <p class="kicker">TRANSPORTE ESCOLAR • GESTÃO MUNICIPAL</p>
+  <h1>GoBus</h1>
+  <p class="welcome-text">Mais organização, informação e tranquilidade no seu transporte.</p>
+  {% if aviso %}<div class="info notice-home"><b>{{ aviso.data|date:"d/m/Y" }} · {{ aviso.titulo }}</b><p>{{ aviso.mensagem }}</p><span class="pill {% if not aviso.transporte_ativo %}rejeitado{% else %}aprovado{% endif %}">{% if aviso.transporte_ativo %}Transporte informado como disponível{% else %}Transporte não será realizado{% endif %}</span></div>{% endif %}
+  <div class="welcome-actions">
+    <a class="btn" href="{% url 'passageiros:login' %}">Acessar como passageiro</a>
+    <a class="btn outline" href="{% url 'secretaria:login' %}">Acessar secretaria</a>
+  </div>
+  <p class="welcome-foot">Uma plataforma para passageiros e gestão do transporte.</p>
+</div>
 {% endblock %}
