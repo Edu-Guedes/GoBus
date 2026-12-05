@@ -7,14 +7,18 @@ class Passageiro(models.Model):
     VINCULOS = [("estudante", "Estudante"), ("trabalhador", "Trabalhador")]
     SITUACOES = [("pendente", "Pendente"), ("aprovado", "Aprovado"), ("rejeitado", "Rejeitado")]
 
+    usuario = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True, related_name="perfil_passageiro")
+    documento = models.FileField(upload_to="documentos_passageiros/", blank=True, null=True)
     nome = models.CharField(max_length=150)
-    cpf = models.CharField(max_length=14)
+    cpf = models.CharField(max_length=14, unique=True)
     idade = models.PositiveIntegerField()
     telefone = models.CharField(max_length=20)
     email = models.EmailField(blank=True)
     endereco = models.CharField(max_length=200)
+    instituicao = models.CharField(max_length=180, blank=True)
+    motivo = models.TextField(blank=True)
     vinculo = models.CharField(max_length=12, choices=VINCULOS, default="estudante")
-    situacao = models.CharField(max_length=10, choices=SITUACOES, default="aprovado")
+    situacao = models.CharField(max_length=10, choices=SITUACOES, default="pendente")
 
     class Meta:
         ordering = ["nome"]
