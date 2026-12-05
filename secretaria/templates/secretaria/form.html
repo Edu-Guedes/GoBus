@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="page-heading"><a class="back-link" href="{% url 'secretaria:painel' %}">← Painel</a><p class="kicker">SECRETARIA</p><h2>{{ titulo }}</h2></div>
+<section class="auth-card">
+  <form method="post">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <label>{{ field.label }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% if field.errors %}<span class="field-error">{{ field.errors }}</span>{% endif %}</label>
+    {% endfor %}
+    <button class="btn" type="submit">Salvar</button>
+    <a class="btn outline" href="{% url 'secretaria:painel' %}">Cancelar</a>
+  </form>
+</section>
+{% endblock %}
