@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="kicker">NOVO PASSAGEIRO</p><h2>Solicitar cadastro</h2>
+  <p class="hint">Preencha seus dados. A secretaria analisará a solicitação antes de liberar o transporte.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <label>{{ field.label }}{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{% if field.errors %}<span class="field-error">{{ field.errors }}</span>{% endif %}</label>
+    {% endfor %}
+    <button class="btn" type="submit">Enviar solicitação</button>
+  </form>
+  <p class="auth-bottom">Já tem uma conta? <a href="{% url 'passageiros:login' %}">Fazer login</a></p>
+</section>
+{% endblock %}
