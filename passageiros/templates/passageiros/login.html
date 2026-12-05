@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="kicker">ÁREA DO PASSAGEIRO</p><h2>Entrar na sua conta</h2>
+  <p class="hint">Acesse para consultar seu transporte e registrar sua frequência.</p>
+  {% if erro %}<div class="alert error">{{ erro }}</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <label>Nome de usuário<input class="campo" name="username" required autocomplete="username"></label>
+    <label>Senha<input class="campo" type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+  <p class="auth-bottom">Ainda não tem cadastro? <a href="{% url 'passageiros:cadastro' %}">Criar conta</a></p>
+  <p class="auth-bottom"><a href="{% url 'core:inicio' %}">Voltar ao início</a></p>
+</section>
+{% endblock %}
