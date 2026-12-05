@@ -7,6 +7,7 @@ class Passageiro(models.Model):
     VINCULOS = [("estudante", "Estudante"), ("trabalhador", "Trabalhador")]
     SITUACOES = [("pendente", "Pendente"), ("aprovado", "Aprovado"), ("rejeitado", "Rejeitado")]
 
+    onibus = models.ForeignKey("secretaria.Onibus", on_delete=models.SET_NULL, null=True, blank=True, related_name="passageiros")
     usuario = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True, related_name="perfil_passageiro")
     documento = models.FileField(upload_to="documentos_passageiros/", blank=True, null=True)
     nome = models.CharField(max_length=150)
@@ -34,6 +35,8 @@ class Frequencia(models.Model):
     passageiro = models.ForeignKey(Passageiro, on_delete=models.CASCADE, related_name="frequencias")  # 1:N
     data = models.DateField()
     tipo = models.CharField(max_length=5, choices=TIPOS)
+    origem = models.CharField(max_length=200, blank=True)
+    destino = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["-data", "tipo"]
