@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="admin-top"><div><p class="kicker">ÁREA ADMINISTRATIVA</p><h2>Painel da secretaria</h2><p class="hint">Olá, {{ request.user.get_full_name|default:request.user.username }}.</p></div>
+<form method="post" action="{% url 'secretaria:logout' %}">{% csrf_token %}<button class="btn outline small" type="submit">Sair</button></form></div>
+<div class="stats">
+  <a class="stat" href="{% url 'secretaria:passageiros' %}"><strong>{{ pendentes }}</strong><span>Cadastros pendentes</span></a>
+  <a class="stat" href="{% url 'secretaria:passageiros' %}"><strong>{{ passageiros }}</strong><span>Passageiros</span></a>
+  <a class="stat" href="{% url 'secretaria:motoristas' %}"><strong>{{ motoristas }}</strong><span>Motoristas</span></a>
+  <a class="stat" href="{% url 'secretaria:onibus' %}"><strong>{{ onibus }}</strong><span>Ônibus</span></a>
+  <a class="stat" href="{% url 'secretaria:rotas' %}"><strong>{{ rotas }}</strong><span>Rotas cadastradas</span></a>
+  <a class="stat" href="{% url 'secretaria:contratos' %}"><strong>{{ contratos_vencendo }}</strong><span>Contratos vencidos</span></a>
+</div>
+<h3 class="section-title">Gestão do transporte</h3>
+<div class="admin-links">
+<a href="{% url 'secretaria:lista_diaria' %}"><span>📋</span><b>Lista diária</b><small>Passageiros confirmados por dia</small></a>
+<a href="{% url 'secretaria:passageiros' %}"><span>👥</span><b>Passageiros</b><small>Analisar e aprovar solicitações</small></a>
+<a href="{% url 'secretaria:motoristas' %}"><span>🧑‍✈️</span><b>Motoristas</b><small>Cadastrar e gerenciar motoristas</small></a>
+<a href="{% url 'secretaria:onibus' %}"><span>🚌</span><b>Ônibus</b><small>Veículos e parcerias municipais</small></a>
+<a href="{% url 'secretaria:rotas' %}"><span>🗺️</span><b>Rotas</b><small>Origem, destino e paradas</small></a>
+<a href="{% url 'secretaria:contratos' %}"><span>📄</span><b>Contratos</b><small>Registrar e renovar contratos</small></a>
+<a href="{% url 'secretaria:declaracoes' %}"><span>🖨️</span><b>Declarações</b><small>Ausência de transporte</small></a>
+<a href="{% url 'secretaria:avisos' %}"><span>📢</span><b>Avisos</b><small>Informar funcionamento do ônibus</small></a>
+</div>
+{% if ultimos_pendentes %}<section class="card"><h3>Solicitações recentes</h3>{% for p in ultimos_pendentes %}<div class="row"><span>{{ p.nome }}</span><a href="{% url 'secretaria:passageiros' %}">Analisar ›</a></div>{% endfor %}</section>{% endif %}
+{% endblock %}
