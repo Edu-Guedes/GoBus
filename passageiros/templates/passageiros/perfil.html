@@ -23,5 +23,5 @@
     <a href="{% url 'passageiros:ajuda' passageiro.id %}"><span class="i">❓</span>Ajuda e suporte<em>›</em></a>
   </section>
 
-  <a class="btn outline" href="{% url 'core:inicio' %}">↪ Trocar passageiro</a>
+  <form method="post" action="{% url 'passageiros:logout' %}">{% csrf_token %}<button class="btn outline" type="submit">Sair da conta</button></form>
 {% endblock %}
