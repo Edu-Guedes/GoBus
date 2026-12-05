@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="page-heading"><a class="back-link" href="{% url 'secretaria:painel' %}">← Painel</a><p class="kicker">SECRETARIA</p><h2>Análise de passageiros</h2><p class="hint">Revise os dados e aprove ou reprove as solicitações.</p></div>
+<form class="search-form" method="get"><input class="campo" name="q" placeholder="Buscar nome ou CPF" value="{{ q }}"><select class="campo" name="situacao"><option value="">Todas as situações</option><option value="pendente" {% if situacao == "pendente" %}selected{% endif %}>Pendentes</option><option value="aprovado" {% if situacao == "aprovado" %}selected{% endif %}>Aprovados</option><option value="rejeitado" {% if situacao == "rejeitado" %}selected{% endif %}>Reprovados</option></select><button class="btn" type="submit">Filtrar</button></form>
+{% for p in lista %}
+<section class="record-card">
+  <div class="record-main"><div class="record-title"><b>{{ p.nome }}</b><span class="pill {{ p.situacao }}">{{ p.get_situacao_display }}</span></div>
+  <small>CPF: {{ p.cpf }} · {{ p.idade }} anos</small><small>{{ p.get_vinculo_display }} · {{ p.telefone }}</small><small>{{ p.email }} · {{ p.endereco }}</small><small>Instituição: {{ p.instituicao|default:"Não informada" }} · Motivo: {{ p.motivo|default:"Não informado" }}</small><small>Ônibus: {{ p.onibus|default:"Ainda não associado" }}</small>
+  {% if p.documento %}<a class="text-link" href="{% url 'secretaria:documento_passageiro' p.id %}" target="_blank">Ver documento enviado</a>{% endif %}
+  </div>
+  <a class="text-link" href="{% url 'secretaria:passageiro_editar' p.id %}">Editar situação / associar ônibus</a>
+  <div class="record-actions"><a class="danger-link" href="{% url 'secretaria:excluir' 'passageiros' p.id %}">Excluir passageiro</a></div>
+  {% if p.situacao == "pendente" %}<div class="approval-actions">
+    <form method="post" action="{% url 'secretaria:avaliar' p.id 'aprovado' %}">{% csrf_token %}<button class="btn small" type="submit">Aprovar</button></form>
+    <form method="post" action="{% url 'secretaria:avaliar' p.id 'rejeitado' %}">{% csrf_token %}<button class="btn outline small" type="submit">Reprovar</button></form>
+  </div>{% endif %}
+</section>
+{% empty %}<section class="card empty">Nenhum passageiro encontrado.</section>{% endfor %}
+{% endblock %}

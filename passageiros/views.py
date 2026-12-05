@@ -204,3 +204,77 @@ def notificacoes_view(request, passageiro_id):
     }
     return render(request, "passageiros/notificacoes.html", contexto)
 
+# ---------- AUTENTICAÇÃO E CADASTRO ----------
+from functools import wraps
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.shortcuts import render, redirect
+from .forms import CadastroPassageiroForm
+
+def cadastro_view(request):
+    if request.method == "POST":
+        form = CadastroPassageiroForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Solicitação enviada! A secretaria analisará seus dados antes de aprovar o acesso ao transporte.")
+            return redirect("passageiros:login")
+    else:
+        form = CadastroPassageiroForm()
+    return render(request, "passageiros/cadastro.html", {"form": form, "titulo": "Criar conta"})
+
+def login_view(request):
+    erro = ""
+    if request.method == "POST":
+        usuario = authenticate(request, username=request.POST.get("username",""), password=request.POST.get("password",""))
+        if usuario is not None and usuario.is_active and hasattr(usuario, "perfil_passageiro"):
+            login(request, usuario)
+            return redirect("passageiros:inicio_conta")
+        erro = "Usuário ou senha inválidos. Se você acabou de se cadastrar, aguarde a análise da secretaria."
+    return render(request, "passageiros/login.html", {"erro": erro, "titulo":"Entrar como passageiro"})
+
+@login_required
+def inicio_conta_view(request):
+    if request.user.is_staff:
+        return redirect("secretaria:painel")
+    try:
+        passageiro = request.user.perfil_passageiro
+    except Passageiro.DoesNotExist:
+        messages.error(request, "Esta conta não possui um perfil de passageiro.")
+        logout(request)
+        return redirect("passageiros:login")
+    return redirect("passageiros:inicio", passageiro_id=passageiro.id)
+
+
+
+def passageiro_dono(view):
+    @wraps(view)
+    def _wrapped(request, passageiro_id, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect("passageiros:login")
+        if request.user.is_staff:
+            return redirect("secretaria:painel")
+        try:
+            perfil = request.user.perfil_passageiro
+        except Passageiro.DoesNotExist:
+            return redirect("passageiros:login")
+        if perfil.id != passageiro_id:
+            messages.error(request, "Você só pode acessar os dados da sua própria conta.")
+            return redirect("passageiros:inicio", passageiro_id=perfil.id)
+        if perfil.situacao != "aprovado":
+            messages.info(request, "Seu cadastro ainda está em análise. Algumas funções ficam disponíveis após a aprovação.")
+        return view(request, passageiro_id, *args, **kwargs)
+    return _wrapped
+
+# Todas as telas que recebem o ID do passageiro verificam a sessão e a titularidade.
+inicio_view = passageiro_dono(inicio_view)
+ida_volta_view = passageiro_dono(ida_volta_view)
+perfil_view = passageiro_dono(perfil_view)
+meus_dados_view = passageiro_dono(meus_dados_view)
+enderecos_view = passageiro_dono(enderecos_view)
+historico_view = passageiro_dono(historico_view)
+configuracoes_view = passageiro_dono(configuracoes_view)
+ajuda_view = passageiro_dono(ajuda_view)
+rota_view = passageiro_dono(rota_view)
+notificacoes_view = passageiro_dono(notificacoes_view)

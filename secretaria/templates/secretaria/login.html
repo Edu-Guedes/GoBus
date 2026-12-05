@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="kicker">ACESSO RESTRITO</p><h2>Secretaria</h2>
+  <p class="hint">Entre com a conta administrativa cadastrada pela equipe responsável.</p>
+  {% if erro %}<div class="alert error">{{ erro }}</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <label>Usuário<input class="campo" name="username" required autocomplete="username"></label>
+    <label>Senha<input class="campo" type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">Entrar no painel</button>
+  </form>
+  <p class="auth-bottom"><a href="{% url 'core:inicio' %}">Voltar ao início</a></p>
+</section>
+{% endblock %}
