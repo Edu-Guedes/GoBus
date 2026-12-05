@@ -31,19 +31,27 @@ def inicio_view(request, passageiro_id):
     hoje = timezone.localdate()
 
     # Clicou em Confirmar ou Cancelar (ida/volta de hoje)
-    if request.method == "POST":
+    if request.method == "POST" and passageiro.situacao == "aprovado":
         tipo = request.POST.get("tipo")
         acao = request.POST.get("acao")
 
         if tipo in ("ida", "volta"):
             if acao == "confirmar":
-                Frequencia.objects.get_or_create(passageiro=passageiro, data=hoje, tipo=tipo)
+                Frequencia.objects.get_or_create(
+                    passageiro=passageiro, data=hoje, tipo=tipo,
+                    defaults={
+                        "origem": passageiro.endereco if tipo == "ida" else passageiro.instituicao,
+                        "destino": passageiro.instituicao if tipo == "ida" else passageiro.endereco,
+                    },
+                )
             elif acao == "cancelar":
                 Frequencia.objects.filter(passageiro=passageiro, data=hoje, tipo=tipo).delete()
 
         return redirect("passageiros:inicio", passageiro_id=passageiro.id)
 
     marcados = passageiro.frequencias.filter(data=hoje)
+    if passageiro.situacao != "aprovado" and request.method == "POST":
+        messages.warning(request, "A frequência ficará disponível após a aprovação do cadastro.")
     contexto = {
         "aba": "inicio",
         "kicker": "BEM-VINDO",
@@ -144,31 +152,18 @@ ROTA_DESTINO = "Avenida Paulista, 1578, São Paulo - SP"
 
 def rota_view(request, passageiro_id):
     passageiro = get_object_or_404(Passageiro, id=passageiro_id)
-
-    # Mapa embutido (iframe) com o trajeto desenhado entre origem e destino
-    mapa_url = "https://maps.google.com/maps?" + urlencode(
-        {"saddr": ROTA_ORIGEM, "daddr": ROTA_DESTINO, "output": "embed", "hl": "pt-BR"}
-    )
-    # Mesmo trajeto, para abrir no app/site do Google Maps
-    mapa_externo = "https://www.google.com/maps/dir/?" + urlencode(
-        {"api": 1, "origin": ROTA_ORIGEM, "destination": ROTA_DESTINO}
-    )
-
+    onibus = passageiro.onibus
+    rota = onibus.rota if onibus else None
+    mapa_url = ""
+    mapa_externo = ""
+    if rota:
+        from urllib.parse import urlencode
+        mapa_url = "https://maps.google.com/maps?" + urlencode({"saddr": rota.municipio_origem, "daddr": rota.municipio_destino, "output":"embed", "hl":"pt-BR"})
+        mapa_externo = "https://www.google.com/maps/dir/?" + urlencode({"api":1, "origin":rota.municipio_origem, "destination":rota.municipio_destino})
     contexto = {
-        "aba": "rotas",
-        "titulo": "Rota em tempo real",
-        "voltar": "passageiros:inicio",
-        "centralizar": True,
-        "passageiro": passageiro,
-        "mapa_url": mapa_url,
-        "mapa_externo": mapa_externo,
-        # Dados de exemplo (ainda sem GPS real)
-        "rota": {
-            "linha": "Centro → Escola Estadual",
-            "motorista": "Carlos Silva",
-            "velocidade": "32 km/h",
-            "proxima_parada": "3 min",
-        },
+        "aba":"rotas", "titulo":"Minha rota", "voltar":"passageiros:inicio",
+        "centralizar":True, "passageiro":passageiro, "onibus":onibus, "rota":rota,
+        "mapa_url":mapa_url, "mapa_externo":mapa_externo,
     }
     return render(request, "passageiros/rota.html", contexto)
 
@@ -203,6 +198,8 @@ def notificacoes_view(request, passageiro_id):
         "notificacoes": notificacoes,
     }
     return render(request, "passageiros/notificacoes.html", contexto)
+
+
 
 # ---------- AUTENTICAÇÃO E CADASTRO ----------
 from functools import wraps
@@ -246,8 +243,6 @@ def inicio_conta_view(request):
         return redirect("passageiros:login")
     return redirect("passageiros:inicio", passageiro_id=passageiro.id)
 
-
-
 def passageiro_dono(view):
     @wraps(view)
     def _wrapped(request, passageiro_id, *args, **kwargs):
@@ -278,3 +273,7 @@ configuracoes_view = passageiro_dono(configuracoes_view)
 ajuda_view = passageiro_dono(ajuda_view)
 rota_view = passageiro_dono(rota_view)
 notificacoes_view = passageiro_dono(notificacoes_view)
+
+
+
+

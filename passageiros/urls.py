@@ -1,9 +1,7 @@
 from django.urls import path
 from django.contrib.auth.views import LogoutView
 from . import views
-
 app_name = "passageiros"
-
 urlpatterns = [
     path("passageiro/cadastro/", views.cadastro_view, name="cadastro"),
     path("passageiro/login/", views.login_view, name="login"),
