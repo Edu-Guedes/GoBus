@@ -17,8 +17,10 @@
       <p class="hint">Você ainda não registrou a frequência de hoje.</p>
     {% endif %}
 
-    {% include "passageiros/trecho.html" with tipo="ida" titulo="→ Ida" origem="Minha casa" destino="Instituição de ensino" ok=ida_ok %}
-    {% include "passageiros/trecho.html" with tipo="volta" titulo="← Volta" origem="Instituição de ensino" destino="Minha casa" ok=volta_ok %}
+    {% if passageiro.situacao == "aprovado" %}
+      {% include "passageiros/trecho.html" with tipo="ida" titulo="→ Ida" origem="Minha casa" destino="Instituição de ensino" ok=ida_ok %}
+      {% include "passageiros/trecho.html" with tipo="volta" titulo="← Volta" origem="Instituição de ensino" destino="Minha casa" ok=volta_ok %}
+    {% else %}<div class="info">A confirmação de ida e volta será liberada após a aprovação da secretaria.</div>{% endif %}
   </section>
 
   <p class="kicker" style="margin:6px 0 10px">Acesso rápido</p>
