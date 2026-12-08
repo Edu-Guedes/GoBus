@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="no-print"><a class="btn" href="#" onclick="window.print();return false;">🖨️ Imprimir declaração</a><a class="btn outline" href="{% url 'secretaria:declaracoes' %}">Voltar</a></div>
+<article class="declaration">
+  <p class="declaration-brand">GoBus · Gestão do Transporte Escolar</p>
+  <h1>DECLARAÇÃO DE AUSÊNCIA DE TRANSPORTE</h1>
+  <p>Declaramos, para os devidos fins, que o transporte escolar sob responsabilidade do município de <b>{{ objeto.municipio }}</b> não foi realizado na data de <b>{{ objeto.data|date:"d/m/Y" }}</b>.</p>
+  <p>Veículo/identificação: <b>{% if objeto.onibus %}{{ objeto.onibus.codigo }} — {{ objeto.onibus.prefeitura }}{% else %}Não informado{% endif %}</b>.</p>
+  <p>Motivo informado: <b>{{ objeto.motivo }}</b>.</p>
+  <p>Esta declaração é emitida para comprovação junto à instituição de ensino.</p>
+  <p class="signature">{{ objeto.municipio }}, {{ objeto.emitida_em|date:"d/m/Y" }}.</p>
+  <div class="signature-line">Secretaria responsável pelo transporte escolar</div>
+</article>
+{% endblock %}
