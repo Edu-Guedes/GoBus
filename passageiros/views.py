@@ -273,7 +273,3 @@ configuracoes_view = passageiro_dono(configuracoes_view)
 ajuda_view = passageiro_dono(ajuda_view)
 rota_view = passageiro_dono(rota_view)
 notificacoes_view = passageiro_dono(notificacoes_view)
-
-
-
-

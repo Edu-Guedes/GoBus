@@ -1,19 +1,21 @@
 {% extends "base.html" %}
 {% load static %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'passageiros/css/passageiros.css' %}">{% endblock %}
-
 {% block content %}
-  <section class="mapa">
-    <iframe src="{{ mapa_url }}" title="Mapa da rota do ônibus" loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-    <div class="mapa-chip">Próxima parada em<b>{{ rota.proxima_parada }}</b></div>
-  </section>
-
+{% if onibus and rota %}
+  <section class="mapa"><iframe src="{{ mapa_url }}" title="Mapa do trajeto planejado" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div class="mapa-chip">Trajeto<b>Planejado</b></div></section>
   <section class="card">
-    <div class="row"><span>Linha</span><b>{{ rota.linha }}</b></div>
-    <div class="row"><span>Motorista</span><b>{{ rota.motorista }}</b></div>
-    <div class="row"><span>Velocidade</span><b>{{ rota.velocidade }}</b></div>
+    <div class="row"><span>Linha</span><b>{{ rota.nome }}</b></div>
+    <div class="row"><span>Origem</span><b>{{ rota.municipio_origem }}</b></div>
+    <div class="row"><span>Destino</span><b>{{ rota.municipio_destino }}</b></div>
+    <div class="row"><span>Ônibus</span><b>{{ onibus.codigo }}</b></div>
+    <div class="row"><span>Prefeitura</span><b>{{ onibus.prefeitura }}</b></div>
+    <div class="row"><span>Motorista</span><b>{{ onibus.motorista|default:"Não associado" }}</b></div>
+    <p class="hint">Este mapa apresenta o trajeto planejado. A localização GPS em tempo real ainda não está integrada.</p>
+    <h3>Paradas</h3><p>{{ rota.pontos|linebreaksbr }}</p>
   </section>
-
-  <a class="btn outline" href="{{ mapa_externo }}" target="_blank" rel="noopener">Abrir no Google Maps</a>
+  <a class="btn outline" href="{{ mapa_externo }}" target="_blank" rel="noopener">Abrir trajeto no Google Maps</a>
+{% else %}
+  <section class="card"><h2>Transporte ainda não associado</h2><p class="hint">A secretaria ainda não vinculou um ônibus e uma rota ao seu cadastro. Quando os dados forem atualizados, aparecerão aqui automaticamente.</p></section>
+{% endif %}
 {% endblock %}
