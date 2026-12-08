@@ -4,7 +4,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     initial = True
-    dependencies = [("passageiros", "0003_passageiro_user_documento")]
+    dependencies = []
     operations = [
         migrations.CreateModel(name="Motorista", fields=[
             ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
