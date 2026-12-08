@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="auth-card"><p class="kicker">AÇÃO IRREVERSÍVEL</p><h2>Confirmar exclusão</h2><p>Deseja realmente excluir <b>{{ objeto }}</b>?</p>
+<form method="post">{% csrf_token %}<button class="btn danger" type="submit">Sim, excluir</button></form>
+<a class="btn outline" href="{% url 'secretaria:painel' %}">Cancelar</a></section>
+{% endblock %}

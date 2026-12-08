@@ -1,0 +1,2416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de Software · PDS</title>
+<!-- Fontes (opcional: sem internet, o navegador usa as fontes do sistema) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* =====================================================================
+   MOTOR DE SLIDES — Projeto de Desenvolvimento de Software (PDS) · IFRN Pau dos Ferros · Prof. Ciro Moura
+   Estilos compartilhados por todas as aulas desta pasta.
+   Não é preciso editar este arquivo para criar uma aula nova:
+   copie o modelo-aula.html e troque apenas o conteúdo dos <section>.
+   ===================================================================== */
+
+/* ---------- 1. Temas (tokens de cor) ---------- */
+:root {
+  --fundo: #f6f7f3;
+  --fundo-2: #ffffff;
+  --fundo-3: #eceee8;
+  --texto: #1a1f1c;
+  --texto-2: #4a524d;
+  --texto-3: #7a827d;
+  --linha: #d8dcd4;
+  --acento: #1f8a3a;          /* verde IFRN */
+  --acento-2: #15652a;
+  --acento-suave: #e3f2e6;
+  --vermelho: #c0262d;
+  --vermelho-suave: #fbe7e7;
+  --ambar: #b26a00;
+  --ambar-suave: #fff1d6;
+  --azul: #1f5fae;
+  --azul-suave: #e3edf9;
+  --roxo: #6a3fb0;
+  --roxo-suave: #efe8fa;
+  --codigo-fundo: #1d2321;
+  --codigo-texto: #e6ebe7;
+  --sombra: 0 1px 2px rgb(0 0 0 / .06), 0 6px 24px rgb(0 0 0 / .06);
+  --escala: 1;                /* alterada pelos botões A- / A+ */
+  color-scheme: light;
+}
+:root[data-tema="escuro"] {
+  --fundo: #111513;
+  --fundo-2: #1a201d;
+  --fundo-3: #232a26;
+  --texto: #eef2ef;
+  --texto-2: #b6c0ba;
+  --texto-3: #85908a;
+  --linha: #313a35;
+  --acento: #4cc46a;
+  --acento-2: #7ad892;
+  --acento-suave: #1d3324;
+  --vermelho: #ff6b6b;
+  --vermelho-suave: #3a1e1f;
+  --ambar: #ffb547;
+  --ambar-suave: #3a2d16;
+  --azul: #6fa8ff;
+  --azul-suave: #1a2a40;
+  --roxo: #b794f6;
+  --roxo-suave: #2a2140;
+  --codigo-fundo: #0b0e0d;
+  --codigo-texto: #e6ebe7;
+  --sombra: 0 1px 2px rgb(0 0 0 / .4), 0 8px 28px rgb(0 0 0 / .35);
+  color-scheme: dark;
+}
+:root[data-tema="contraste"] {  /* projetor fraco / sala clara */
+  --fundo: #000;
+  --fundo-2: #000;
+  --fundo-3: #111;
+  --texto: #fff;
+  --texto-2: #fff;
+  --texto-3: #ddd;
+  --linha: #fff;
+  --acento: #ffd400;
+  --acento-2: #ffe866;
+  --acento-suave: #222;
+  --vermelho: #ff5c5c;
+  --vermelho-suave: #200;
+  --ambar: #ffd400;
+  --ambar-suave: #221d00;
+  --azul: #7cc4ff;
+  --azul-suave: #001a2e;
+  --roxo: #e0b0ff;
+  --roxo-suave: #1e0a2e;
+  --codigo-fundo: #000;
+  --codigo-texto: #fff;
+  --sombra: none;
+  color-scheme: dark;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  font-size: calc(clamp(13px, 0.72vw + 0.85vh, 26px) * var(--escala));
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+code, pre, kbd, .mono { font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+
+/* ---------- 3. Palco e slides ---------- */
+#deck { position: fixed; inset: 0; }
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 3.2rem clamp(1rem, 5vw, 5rem) 4.6rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(2%);
+  transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+}
+.slide.atual { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
+.slide.anterior { transform: translateX(-2%); }
+.slide > .conteudo { width: 100%; max-width: 72rem; margin: auto; }
+.slide.topo { padding-top: 2.2rem; padding-bottom: 3.4rem; }
+.slide.topo > .conteudo { margin-top: 0; }
+.slide.topo h2 { font-size: 1.9rem; margin-bottom: .45em; }
+.fluxo.vertical { flex-direction: column; }
+.fluxo.vertical .etapa { flex: 0 0 auto; }
+
+/* Cabeçalho padrão do slide */
+.rotulo {
+  display: inline-flex; align-items: center; gap: .5em;
+  font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--acento); margin-bottom: .5rem;
+}
+.rotulo::before { content: ""; width: 1.6em; height: 3px; border-radius: 2px; background: currentColor; }
+h1, h2, h3, h4 { line-height: 1.15; margin: 0 0 .6em; letter-spacing: -.01em; }
+h1 { font-size: 3.4rem; font-weight: 800; }
+h2 { font-size: 2.3rem; font-weight: 800; }
+h3 { font-size: 1.35rem; font-weight: 700; }
+h4 { font-size: 1.05rem; font-weight: 700; color: var(--texto-2); }
+p { margin: 0 0 .8em; }
+.lead { font-size: 1.3rem; color: var(--texto-2); max-width: 52rem; }
+.pequeno { font-size: .85rem; color: var(--texto-2); }
+.muted { color: var(--texto-3); }
+strong { font-weight: 700; }
+a { color: var(--azul); }
+.acento { color: var(--acento); }
+.vermelho { color: var(--vermelho); }
+.ambar { color: var(--ambar); }
+.azul { color: var(--azul); }
+:not(pre) > code { background: var(--fundo-3); padding: .08em .35em; border-radius: .3em; font-size: .9em; }
+kbd { display: inline-block; padding: .05em .45em; border: 1px solid var(--linha); border-bottom-width: 3px; border-radius: .35em; background: var(--fundo-2); font-size: .8em; }
+
+/* Listas */
+ul.lista, ol.lista { padding-left: 1.2em; margin: 0 0 1em; }
+ul.lista li, ol.lista li { margin: .4em 0; }
+ul.lista li::marker { color: var(--acento); }
+ol.lista li::marker { color: var(--acento); font-weight: 700; }
+ul.checks { list-style: none; padding: 0; }
+ul.checks li { position: relative; padding-left: 1.7em; margin: .45em 0; }
+ul.checks li::before { content: "✓"; position: absolute; left: 0; color: var(--acento); font-weight: 800; }
+ul.xis li::before { content: "✗"; color: var(--vermelho); }
+
+/* ---------- 4. Slides especiais ---------- */
+.slide.capa { background:
+  radial-gradient(60rem 30rem at 110% -10%, var(--acento-suave), transparent 60%),
+  radial-gradient(40rem 25rem at -10% 110%, var(--azul-suave), transparent 60%), var(--fundo); }
+.capa h1 { font-size: 4.2rem; max-width: 16ch; }
+.capa .subtitulo { font-size: 1.45rem; color: var(--texto-2); max-width: 44rem; }
+.capa .autoria { margin-top: 2.5rem; display: flex; gap: 2rem; flex-wrap: wrap; color: var(--texto-2); font-size: .95rem; }
+.capa .autoria b { display: block; color: var(--texto); }
+.slide.secao { background: var(--acento); color: #fff; }
+:root[data-tema="contraste"] .slide.secao { background: #000; border: 6px solid var(--acento); }
+.secao .numero { font-size: 8rem; font-weight: 900; line-height: 1; opacity: .25; }
+.secao h2 { font-size: 3.4rem; color: #fff; }
+:root[data-tema="contraste"] .secao h2 { color: var(--acento); }
+.secao p { font-size: 1.3rem; opacity: .9; max-width: 46rem; }
+
+/* ---------- 5. Layout ---------- */
+.colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+.colunas-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.colunas-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.colunas.largo-esq { grid-template-columns: 1.4fr 1fr; }
+.colunas.largo-dir { grid-template-columns: 1fr 1.4fr; }
+.centro { text-align: center; }
+.meio { align-items: center; }
+.espaco { height: 1.2rem; }
+@media (max-width: 760px) {
+  .colunas, .colunas-3, .colunas-4, .colunas.largo-esq, .colunas.largo-dir { grid-template-columns: 1fr; }
+  h1, .capa h1 { font-size: 2.6rem; } h2 { font-size: 1.8rem; }
+}
+
+/* ---------- 6. Componentes ---------- */
+.cartao {
+  background: var(--fundo-2); border: 1px solid var(--linha); border-radius: 1rem;
+  padding: 1.2rem 1.4rem; box-shadow: var(--sombra);
+}
+.cartao h3 { margin-bottom: .4em; }
+.cartao .icone { font-size: 2rem; line-height: 1; margin-bottom: .5rem; display: block; }
+.cartao.acento { border-top: 5px solid var(--acento); }
+.cartao.vermelho { border-top: 5px solid var(--vermelho); }
+.cartao.ambar { border-top: 5px solid var(--ambar); }
+.cartao.azul { border-top: 5px solid var(--azul); }
+.cartao.roxo { border-top: 5px solid var(--roxo); }
+.cartao.acento, .cartao.vermelho, .cartao.ambar, .cartao.azul, .cartao.roxo { color: var(--texto); } /* a cor fica só na borda */
+
+.caixa { border-left: 5px solid var(--azul); background: var(--azul-suave); padding: .9rem 1.2rem; border-radius: .2rem .8rem .8rem .2rem; margin: 1rem 0; }
+.caixa > :last-child { margin-bottom: 0; }
+.caixa .titulo-caixa { font-weight: 800; display: block; margin-bottom: .25rem; }
+.caixa.dica { border-color: var(--acento); background: var(--acento-suave); }
+.caixa.alerta { border-color: var(--ambar); background: var(--ambar-suave); }
+.caixa.erro { border-color: var(--vermelho); background: var(--vermelho-suave); }
+.caixa.roxo { border-color: var(--roxo); background: var(--roxo-suave); }
+
+.tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; padding: .18em .6em; border-radius: 99px; background: var(--fundo-3); color: var(--texto-2); vertical-align: middle; }
+.tag.ok { background: var(--acento-suave); color: var(--acento-2); }
+.tag.nok { background: var(--vermelho-suave); color: var(--vermelho); }
+.tag.info { background: var(--azul-suave); color: var(--azul); }
+.tag.aviso { background: var(--ambar-suave); color: var(--ambar); }
+.tag.roxo { background: var(--roxo-suave); color: var(--roxo); }
+
+.citacao { font-size: 1.6rem; font-weight: 600; line-height: 1.35; border-left: 6px solid var(--acento); padding: .2rem 0 .2rem 1.4rem; margin: 1rem 0; }
+.citacao cite { display: block; font-size: .9rem; font-weight: 500; font-style: normal; color: var(--texto-3); margin-top: .6rem; }
+
+/* Tabelas */
+table.tabela { width: 100%; border-collapse: collapse; font-size: .95rem; background: var(--fundo-2); border-radius: .8rem; overflow: hidden; box-shadow: var(--sombra); }
+.tabela th, .tabela td { padding: .6rem .85rem; text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top; }
+.tabela th { background: var(--fundo-3); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-2); }
+.tabela tr:last-child td { border-bottom: 0; }
+.tabela td.num, .tabela th.num { text-align: center; }
+.tabela tr.destacada td { background: var(--ambar-suave); }
+.tabela.compacta th, .tabela.compacta td { padding: .4rem .7rem; font-size: .88rem; }
+
+/* Fluxo de etapas (ex.: processo de desenvolvimento) */
+.fluxo { display: flex; flex-wrap: wrap; gap: .4rem; align-items: stretch; margin: 1.2rem 0; }
+.fluxo .etapa { flex: 1 1 8rem; background: var(--fundo-2); border: 1px solid var(--linha); border-radius: .8rem; padding: .8rem; text-align: center; position: relative; box-shadow: var(--sombra); }
+.fluxo .etapa small { display: block; color: var(--texto-3); font-size: .78rem; margin-top: .2rem; }
+.fluxo .etapa.feito { border-color: var(--acento); }
+.fluxo .etapa.feito::after { content: "✓"; position: absolute; top: -.6rem; right: -.4rem; background: var(--acento); color: #fff; width: 1.3rem; height: 1.3rem; border-radius: 50%; font-size: .75rem; display: grid; place-items: center; font-weight: 800; }
+.fluxo .etapa.agora { background: var(--acento); border-color: var(--acento); color: #fff; transform: scale(1.06); }
+:root[data-tema="contraste"] .fluxo .etapa.agora { color: #000; }
+.fluxo .etapa.agora small { color: inherit; opacity: .85; }
+.fluxo .seta { align-self: center; color: var(--texto-3); font-size: 1.3rem; }
+
+/* Pirâmide */
+/* Pirâmide: cada nível é uma fatia de um único trapézio, então as
+   laterais ficam sempre alinhadas (qualquer quantidade de níveis).
+   --ponta = largura do topo (0 = ponta fina).
+   --i (posição) e --n (total) são definidos pelo slides.js. */
+.piramide { --alt: 5rem; --vao: .07; --ponta: .14; display: flex; flex-direction: column; gap: calc(var(--vao) * var(--alt)); width: 100%; }
+.piramide .nivel {
+  --total: calc(var(--n, 3) + (var(--n, 3) - 1) * var(--vao));
+  --topo: calc(var(--i, 0) * (1 + var(--vao)) / var(--total));
+  --base: calc((var(--i, 0) * (1 + var(--vao)) + 1) / var(--total));
+  width: 100% !important; height: var(--alt);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  color: #fff; font-weight: 700; text-align: center; line-height: 1.2; padding: 0 1rem;
+  --lt: calc(var(--ponta) + (1 - var(--ponta)) * var(--topo));   /* largura relativa no topo da fatia */
+  --lb: calc(var(--ponta) + (1 - var(--ponta)) * var(--base));   /* largura relativa na base da fatia */
+  clip-path: polygon(calc(50% - 50% * var(--lt)) 0, calc(50% + 50% * var(--lt)) 0,
+                     calc(50% + 50% * var(--lb)) 100%, calc(50% - 50% * var(--lb)) 100%);
+}
+.piramide .nivel:first-child { justify-content: flex-end; padding-bottom: .5rem; }
+:root[data-tema="escuro"] .piramide .nivel, :root[data-tema="contraste"] .piramide .nivel { color: #111; }
+.piramide .nivel small { display: block; font-weight: 500; opacity: .9; font-size: .78rem; }
+
+/* Reta numérica para valor limite */
+.reta { margin: 1.6rem 0 2.4rem; }
+.reta .faixas { display: flex; height: 2.6rem; border-radius: .6rem; overflow: hidden; font-weight: 700; font-size: .85rem; }
+.reta .faixa { display: grid; place-items: center; color: #fff; }
+.reta .faixa.invalida { background: var(--vermelho); flex: 1; }
+.reta .faixa.valida { background: var(--acento); flex: 2; }
+:root[data-tema="contraste"] .reta .faixa { color: #000; }
+.reta .marcas { position: relative; height: 2.2rem; }
+.reta .marca { position: absolute; transform: translateX(-50%); top: .25rem; text-align: center; font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: .95rem; }
+.reta .marca::before { content: ""; display: block; width: 2px; height: .6rem; background: var(--texto); margin: -.85rem auto .15rem; }
+.reta .marca.lim { color: var(--ambar); }
+.reta .marca.lim::after { content: "▲"; display: block; font-size: .65rem; }
+
+/* Linha do tempo antes/agora */
+.versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.2rem; align-items: stretch; }
+.versus .vs { align-self: center; font-weight: 900; font-size: 1.4rem; color: var(--texto-3); }
+@media (max-width: 760px) { .versus { grid-template-columns: 1fr; } }
+
+/* Diagrama de caso de uso (SVG) */
+svg.diagrama { width: 100%; height: auto; max-height: 60vh; }
+svg.diagrama text:not([fill]):not([style]) { fill: var(--texto); font-family: inherit; }
+svg.diagrama .traco { stroke: var(--texto); fill: none; stroke-width: 2; }
+svg.diagrama .caso { fill: var(--fundo-2); stroke: var(--acento); stroke-width: 2.5; }
+svg.diagrama .sistema { fill: none; stroke: var(--texto-3); stroke-width: 1.5; stroke-dasharray: 6 4; }
+
+/* ---------- 7. Código ---------- */
+.codigo { margin: .8rem 0; border-radius: .8rem; overflow: hidden; box-shadow: var(--sombra); background: var(--codigo-fundo); border: 1px solid var(--linha); }
+.codigo .barra { display: flex; align-items: center; gap: .6rem; padding: .45rem .9rem; background: rgb(255 255 255 / .06); color: #aab4ae; font-size: .78rem; font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+.codigo .barra .bolinhas { display: flex; gap: .3rem; }
+.codigo .barra .bolinhas i { width: .6rem; height: .6rem; border-radius: 50%; background: #ff5f57; }
+.codigo .barra .bolinhas i:nth-child(2) { background: #febc2e; }
+.codigo .barra .bolinhas i:nth-child(3) { background: #28c840; }
+.codigo .barra .copiar { margin-left: auto; background: none; border: 1px solid rgb(255 255 255 / .2); color: #cfd8d2; border-radius: .4rem; padding: .1rem .5rem; font: inherit; cursor: pointer; }
+.codigo .barra .copiar:hover { background: rgb(255 255 255 / .1); }
+.codigo pre { --lh: 1.55; margin: 0; padding: 1em 1.1em; overflow: auto; color: var(--codigo-texto); font-size: .86rem; line-height: var(--lh); position: relative; tab-size: 4; }
+.codigo pre code { background: none; padding: 0; font-size: inherit; position: relative; z-index: 1; }
+.codigo.pequeno pre { font-size: .72rem; --lh: 1.42; }
+.codigo.mini pre { font-size: .64rem; --lh: 1.38; }
+.codigo .faixa-linha { position: absolute; left: 0; right: 0; height: calc(var(--lh) * 1em); background: rgb(255 214 0 / .14); border-left: 3px solid #ffd600; pointer-events: none; z-index: 0; }
+/* cores da sintaxe (Python / shell) */
+.tk-kw { color: #ff7ab2; font-weight: 600; }
+.tk-bi { color: #7dd3fc; }
+.tk-st { color: #a5e57d; }
+.tk-co { color: #8b968f; font-style: italic; }
+.tk-nu { color: #ffb86c; }
+.tk-de { color: #f1fa8c; }
+.tk-fn { color: #82aaff; }
+.tk-cl { color: #ffd580; }
+.tk-se { color: #d6a8ff; font-style: italic; }
+.tk-ok { color: #4ade80; font-weight: 700; }
+.tk-er { color: #ff6b6b; font-weight: 700; }
+.tk-pr { color: #4ade80; }
+
+/* ---------- 8. Passos (revelar aos poucos) e quiz ---------- */
+.passo { transition: opacity .3s ease, transform .3s ease, filter .3s ease; }
+.passo:not(.visivel) { opacity: 0; transform: translateY(.6rem); pointer-events: none; }
+.passo.esmaecer:not(.visivel) { opacity: .15; transform: none; filter: grayscale(1); }
+.quiz .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 1rem 0; }
+.quiz .opcao { background: var(--fundo-2); border: 2px solid var(--linha); border-radius: .8rem; padding: .8rem 1rem; font-weight: 600; }
+.quiz .resposta.visivel ~ .opcoes .opcao.certa, .quiz.revelado .opcao.certa { border-color: var(--acento); background: var(--acento-suave); }
+
+/* ---------- 9. Barra de ferramentas ---------- */
+#barra {
+  position: fixed; left: 50%; bottom: .7rem; transform: translateX(-50%);
+  display: flex; align-items: center; gap: .15rem; padding: .3rem;
+  background: var(--fundo-2); border: 1px solid var(--linha); border-radius: 99px;
+  box-shadow: 0 6px 30px rgb(0 0 0 / .18); z-index: 50;
+  font-size: 15px; /* fixo: não acompanha o A+/A- */
+  opacity: .22; transition: opacity .25s ease, transform .25s ease;
+  max-width: calc(100vw - 1rem); overflow-x: auto; scrollbar-width: none;
+}
+#barra:hover, #barra:focus-within, body.barra-visivel #barra { opacity: 1; }
+body.barra-oculta #barra { transform: translate(-50%, 160%); }
+#barra button { all: unset; box-sizing: border-box; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--texto); flex: 0 0 auto; position: relative; }
+#barra button:hover { background: var(--fundo-3); }
+#barra button:focus-visible { outline: 2px solid var(--acento); }
+#barra button.ativo { background: var(--acento); color: #fff; }
+:root[data-tema="contraste"] #barra button.ativo { color: #000; }
+#barra svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#barra .sep { width: 1px; height: 22px; background: var(--linha); margin: 0 .25rem; flex: 0 0 auto; }
+#barra .contador { all: unset; cursor: pointer; padding: 0 .7rem; height: 36px; display: grid; place-items: center; border-radius: 99px; font: 600 14px/1 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; color: var(--texto-2); white-space: nowrap; }
+#barra .contador:hover { background: var(--fundo-3); }
+#barra .cores { display: none; gap: .25rem; padding: 0 .2rem; }
+#barra .cores.aberto { display: flex; }
+#barra .cor { width: 22px !important; height: 22px !important; border: 2px solid var(--fundo-2) !important; box-shadow: 0 0 0 1px var(--linha); }
+#barra .cor.ativo { box-shadow: 0 0 0 2px var(--texto); background: inherit; }
+#barra [data-dica]:hover::after {
+  content: attr(data-dica); position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%);
+  background: var(--texto); color: var(--fundo); font-size: 12px; font-weight: 600; padding: .3rem .55rem; border-radius: .4rem; white-space: nowrap; pointer-events: none;
+}
+
+/* Barra de progresso */
+#progresso { position: fixed; top: 0; left: 0; height: 4px; background: var(--acento); z-index: 60; transition: width .3s ease; }
+
+/* Ir para número */
+#ir-para { position: fixed; top: 1rem; right: 1rem; z-index: 70; background: var(--texto); color: var(--fundo); font: 700 22px/1 "JetBrains Mono", ui-monospace, Menlo, monospace; padding: .6rem 1rem; border-radius: .6rem; display: none; }
+#ir-para.ativo { display: block; }
+
+/* ---------- 10. Camadas: caneta, apontador, tela preta ---------- */
+#quadro { position: fixed; inset: 0; z-index: 40; pointer-events: none; touch-action: none; }
+body.modo-caneta #quadro { pointer-events: auto; cursor: crosshair; }
+body.modo-borracha #quadro { pointer-events: auto; cursor: cell; }
+#laser { position: fixed; z-index: 45; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; pointer-events: none; display: none;
+  background: radial-gradient(circle, #fff 0 18%, #ff1f1f 30%, rgb(255 31 31 / .55) 55%, rgb(255 31 31 / 0) 72%);
+  box-shadow: 0 0 18px 6px rgb(255 31 31 / .45); }
+body.modo-apontador #laser { display: block; }
+body.modo-apontador, body.modo-apontador * { cursor: none !important; }
+body.modo-marcatexto .slide { cursor: text; }
+body.modo-marcatexto .slide ::selection { background: rgb(255 214 0 / .55); }
+mark.marca { background: color-mix(in srgb, var(--cor-marca, #ffd600) 45%, transparent); color: inherit; border-radius: .2em; padding: 0 .05em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+body.modo-marcatexto mark.marca { cursor: pointer; }
+#cortina { position: fixed; inset: 0; background: #000; z-index: 80; display: none; }
+#cortina.ativo { display: block; }
+
+/* ---------- 11. Painéis (índice e ajuda) ---------- */
+.painel { position: fixed; inset: 0; z-index: 90; background: rgb(0 0 0 / .45); display: none; align-items: center; justify-content: center; padding: 1rem; font-size: 15px; }
+.painel.aberto { display: flex; }
+.painel .janela { background: var(--fundo-2); color: var(--texto); border-radius: 1rem; width: min(760px, 100%); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgb(0 0 0 / .35); overflow: hidden; }
+.painel header { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--linha); }
+.painel header h3 { margin: 0; font-size: 18px; flex: 1; }
+.painel header input { flex: 1.4; font: inherit; padding: .5rem .8rem; border-radius: .5rem; border: 1px solid var(--linha); background: var(--fundo); color: var(--texto); }
+.painel header button { all: unset; cursor: pointer; font-size: 22px; padding: 0 .4rem; color: var(--texto-2); }
+.painel .corpo { overflow-y: auto; padding: .5rem; }
+.painel ol.indice { list-style: none; margin: 0; padding: 0; }
+.painel ol.indice li button { all: unset; box-sizing: border-box; display: flex; gap: .9rem; width: 100%; padding: .55rem .8rem; border-radius: .5rem; cursor: pointer; align-items: baseline; }
+.painel ol.indice li button:hover, .painel ol.indice li button:focus-visible { background: var(--fundo-3); }
+.painel ol.indice li.atual button { background: var(--acento-suave); }
+.painel ol.indice .n { font: 700 13px/1 "JetBrains Mono", ui-monospace, Menlo, monospace; color: var(--texto-3); min-width: 2.2em; text-align: right; }
+.painel ol.indice li.e-secao .t { font-weight: 800; color: var(--acento); }
+.painel table.atalhos { width: 100%; border-collapse: collapse; }
+.painel table.atalhos td { padding: .45rem .6rem; border-bottom: 1px solid var(--linha); }
+.painel table.atalhos td:first-child { white-space: nowrap; width: 1%; }
+
+/* ---------- 12. Impressão / PDF (Ctrl+P) ---------- */
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html { font-size: 12px; --escala: 1; }
+  body { overflow: visible; height: auto; background: #fff; }
+  #deck { position: static; }
+  .slide { position: relative; inset: auto; opacity: 1 !important; visibility: visible !important; transform: none !important; height: 100vh; page-break-after: always; break-after: page; overflow: hidden; }
+  .passo { opacity: 1 !important; transform: none !important; filter: none !important; }
+  #barra, #progresso, #quadro, #laser, .painel, #cortina, #ir-para { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .slide, .passo { transition: none !important; } }
+
+</style>
+</head>
+<body>
+<main id="deck">
+
+<!-- ============================================================ 1 -->
+<section class="slide capa" data-titulo="Capa">
+  <div class="conteudo">
+    <span class="rotulo">Projeto de Desenvolvimento de Software</span>
+    <h1>Teste de Software</h1>
+    <p class="subtitulo">Especificamos, modelamos e implementamos. Agora vamos provar que o sistema faz <strong>exatamente</strong> o que foi combinado.</p>
+    <div class="autoria">
+      <div><b>Prof. Ciro Moura</b>IFRN · Campus Pau dos Ferros</div>
+      <div><b>Técnico Integrado em Informática</b>Turma INF4M · 2026.1</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="slide" data-titulo="Roteiro da aula">
+  <div class="conteudo">
+    <span class="rotulo">Roteiro</span>
+    <h2>O que vamos ver hoje</h2>
+    <div class="colunas">
+      <ol class="lista">
+        <li><strong>Por que testar</strong> — falhas reais e conceitos básicos</li>
+        <li><strong>Antes e agora</strong> — do teste no fim ao teste contínuo</li>
+        <li><strong>Tipos e níveis de teste</strong> — a pirâmide de testes</li>
+        <li><strong>Da especificação ao teste</strong> — cenários e casos de teste</li>
+        <li><strong>Técnicas</strong> — partição de equivalência, valor limite e tabela de decisão</li>
+        <li><strong>Mão na massa</strong> — testes automatizados em Python/Django</li>
+      </ol>
+      <div class="cartao acento">
+        <h3>Ao final da aula você deve conseguir…</h3>
+        <ul class="checks">
+          <li>Explicar a diferença entre erro, defeito e falha</li>
+          <li>Diferenciar teste de unidade, integração, sistema e aceitação</li>
+          <li>Escrever cenários e casos de teste a partir de RF, RNF e regras de negócio</li>
+          <li>Escolher valores limite (abaixo, no limite, acima)</li>
+          <li>Criar e rodar testes no Django com <code>python manage.py test</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="slide" data-titulo="Onde estamos no processo">
+  <div class="conteudo">
+    <span class="rotulo">Onde estamos</span>
+    <h2>Nossa jornada no processo de software</h2>
+    <div class="fluxo">
+      <div class="etapa feito">Planejamento<small>escopo, equipe</small></div>
+      <span class="seta">→</span>
+      <div class="etapa feito">Requisitos<small>RN · RF · RNF</small></div>
+      <span class="seta">→</span>
+      <div class="etapa feito">Modelagem<small>UML, casos de uso</small></div>
+      <span class="seta">→</span>
+      <div class="etapa feito">Implementação<small>código</small></div>
+      <span class="seta">→</span>
+      <div class="etapa agora">Testes<small>verificar e validar</small></div>
+      <span class="seta">→</span>
+      <div class="etapa">Implantação<small>e manutenção</small></div>
+    </div>
+    <div class="colunas">
+      <div class="caixa dica passo">
+        <span class="titulo-caixa">O que já temos</span>
+        Regras de negócio, requisitos funcionais e não funcionais, diagramas de caso de uso. Ou seja: <strong>sabemos o que o sistema deveria fazer</strong>.
+      </div>
+      <div class="caixa alerta passo">
+        <span class="titulo-caixa">A pergunta de hoje</span>
+        Como ter <strong>evidência</strong> de que o que foi especificado e implementado está, de fato, correto?
+      </div>
+    </div>
+    <p class="pequeno passo">Os requisitos são a <strong>régua</strong> do teste: sem saber o comportamento esperado, não há como dizer se o resultado está certo.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="slide" data-titulo="Quando o software falha">
+  <div class="conteudo">
+    <span class="rotulo">Motivação</span>
+    <h2>"Na minha máquina funciona…"</h2>
+    <div class="colunas">
+      <div class="cartao vermelho">
+        <span class="icone">🚀</span>
+        <h3>Ariane 5 — 1996</h3>
+        <p>O foguete se autodestruiu cerca de 40 segundos após o lançamento. Um trecho de código reaproveitado do Ariane 4 convertia um número real de 64 bits para um inteiro de 16 bits. No Ariane 5 o valor ficou <strong>acima do limite</strong> do tipo e houve estouro.</p>
+        <span class="tag nok">valor fora do limite não testado</span>
+      </div>
+      <div class="cartao vermelho">
+        <span class="icone">🛰️</span>
+        <h3>Mars Climate Orbiter — 1999</h3>
+        <p>A sonda da NASA foi perdida ao chegar em Marte. Um sistema enviava valores em unidades imperiais e o outro esperava unidades do sistema métrico. Cada parte funcionava sozinha; <strong>a integração</strong> não.</p>
+        <span class="tag nok">falha de integração</span>
+      </div>
+    </div>
+    <div class="caixa passo">
+      <span class="titulo-caixa">E no dia a dia?</span>
+      Boleto com valor errado, nota lançada para o aluno errado, sistema que permite cadastrar idade −5. Nenhum desses é catastrófico como um foguete, mas todos custam dinheiro, tempo e confiança.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="slide topo" data-titulo="O que é testar: verificação e validação">
+  <div class="conteudo">
+    <span class="rotulo">Conceito</span>
+    <h2>O que é testar? Verificação × validação</h2>
+    <p class="citacao" style="font-size:1.25rem">Testar é executar um programa com a intenção de encontrar defeitos.<cite>— Glenford Myers, <em>The Art of Software Testing</em> (1979), tradução livre</cite></p>
+    <div class="colunas">
+      <div class="cartao azul">
+        <h3>✅ Verificação</h3>
+        <p><em>"Estamos construindo o produto <strong>do jeito certo</strong>?"</em><br><span class="pequeno">Compara o sistema com a <strong>especificação</strong>: RN, RF, RNF, diagramas.</span></p>
+        <p class="pequeno"><strong>🎂 Analogia:</strong> o confeiteiro confere se seguiu a receita: 3 ovos, 200 g de chocolate, 40 min de forno.</p>
+        <p class="pequeno"><strong>📚 Na biblioteca:</strong></p>
+        <ul class="lista pequeno">
+          <li>A RN02 diz "prazo de 1 a 14 dias". Um teste envia <strong>15</strong> e confere se o sistema recusa.</li>
+          <li>A RN01 diz "máximo 3 empréstimos". Na revisão de código, alguém nota <code>&lt;=</code> onde deveria ser <code>&lt;</code>.</li>
+        </ul>
+        <p class="pequeno"><span class="tag info">quem: equipe</span> <span class="tag info">como: testes, revisão de código e de documentos</span></p>
+      </div>
+      <div class="cartao roxo">
+        <h3>🎯 Validação</h3>
+        <p><em>"Estamos construindo <strong>o produto certo</strong>?"</em><br><span class="pequeno">Compara o sistema com a <strong>necessidade real</strong> de quem vai usar.</span></p>
+        <p class="pequeno"><strong>🎂 Analogia:</strong> o bolo saiu perfeito, idêntico à receita… mas o aniversariante tem intolerância à lactose.</p>
+        <p class="pequeno"><strong>📚 Na biblioteca:</strong></p>
+        <ul class="lista pequeno">
+          <li>Tudo passa nos testes, mas no <strong>intervalo</strong>, com 30 alunos na fila, cada empréstimo leva 2 minutos e 5 telas. O sistema está "certo", mas não resolve o problema.</li>
+          <li>Ao usar um protótipo, a bibliotecária diz: "o que eu mais preciso é ver <strong>quem está atrasado</strong>". Ninguém havia especificado isso.</li>
+        </ul>
+        <p class="pequeno"><span class="tag roxo">quem: cliente e usuários</span> <span class="tag roxo">como: protótipo, homologação, teste de aceitação</span></p>
+      </div>
+    </div>
+    <div class="caixa alerta passo"><span class="titulo-caixa">Uma não garante a outra</span>Um sistema pode passar em <strong>100% dos testes de verificação</strong> e ainda assim falhar na validação: os testes só conferem o que foi especificado. Se o requisito está errado ou faltando, o sistema fica "corretamente errado". <span class="muted pequeno">(Distinção popularizada por Barry Boehm.)</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ 5b -->
+<section class="slide topo" data-titulo="Exercício: verificação ou validação?">
+  <div class="conteudo">
+    <span class="rotulo">Sua vez</span>
+    <h2>Verificação ou validação?</h2>
+    <p class="lead">Classifique cada situação abaixo.</p>
+    <table class="tabela">
+      <tr><th style="width:3%">#</th><th>Situação</th><th style="width:22%">Resposta</th></tr>
+      <tr><td>1</td><td>O teste automatizado envia prazo <strong>0</strong> e confere se o sistema exibe "Prazo deve estar entre 1 e 14 dias".</td><td><span class="passo"><span class="tag info">Verificação</span><br><span class="pequeno">compara com a RN02</span></span></td></tr>
+      <tr><td>2</td><td>A equipe confere se <strong>todo RF</strong> aparece em pelo menos um caso de uso do diagrama UML.</td><td><span class="passo"><span class="tag info">Verificação</span><br><span class="pequeno">documento × documento, sem executar nada</span></span></td></tr>
+      <tr><td>3</td><td>A coordenação usa a versão de testes por uma semana e pede um relatório de livros mais emprestados por curso.</td><td><span class="passo"><span class="tag roxo">Validação</span><br><span class="pequeno">necessidade nova, vinda do uso real</span></span></td></tr>
+      <tr><td>4</td><td>Um app de frequência registra a chamada sem nenhum defeito, mas as salas não têm Wi-Fi e o professor não consegue usá-lo durante a aula.</td><td><span class="passo"><span class="tag roxo">Validação</span><br><span class="pequeno">faltou um RNF: funcionar offline</span></span></td></tr>
+      <tr><td>5</td><td>O RNF01 diz "lista em menos de 2 s". Um teste mede o tempo de resposta da página.</td><td><span class="passo"><span class="tag info">Verificação</span><br><span class="pequeno">RNF também se verifica</span></span></td></tr>
+      <tr><td>6</td><td>Os alunos testam o protótipo do app de cardápio do refeitório e não entendem o ícone usado para "reservar refeição".</td><td><span class="passo"><span class="tag roxo">Validação</span><br><span class="pequeno">usabilidade com usuários reais</span></span></td></tr>
+    </table>
+    <p class="pequeno passo"><strong>Pista:</strong> se a pergunta é "está de acordo com o que foi escrito?", é verificação. Se é "isso resolve o problema de quem usa?", é validação.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="slide" data-titulo="Erro, defeito e falha">
+  <div class="conteudo">
+    <span class="rotulo">Vocabulário</span>
+    <h2>Erro → Defeito → Falha</h2>
+    <div class="fluxo">
+      <div class="etapa"><span style="font-size:2rem">🧠</span><br><strong>Erro (engano)</strong><small>ação humana equivocada</small></div>
+      <span class="seta">→</span>
+      <div class="etapa"><span style="font-size:2rem">🐞</span><br><strong>Defeito (bug)</strong><small>imperfeição no código ou documento</small></div>
+      <span class="seta">→</span>
+      <div class="etapa"><span style="font-size:2rem">💥</span><br><strong>Falha</strong><small>comportamento incorreto ao executar</small></div>
+    </div>
+    <div class="caixa passo">
+      <span class="titulo-caixa">Exemplo com a regra "máximo de 3 empréstimos"</span>
+      <strong>Erro:</strong> a programadora entendeu "até 3 <em>além</em> dos atuais".<br>
+      <strong>Defeito:</strong> ela escreveu <code>ativos &lt;= 3</code> em vez de <code>ativos &lt; 3</code>.<br>
+      <strong>Falha:</strong> um aluno com 3 livros consegue pegar o 4º.
+    </div>
+    <p class="passo">Um defeito pode ficar "adormecido" até alguém usar exatamente a entrada que o dispara. É por isso que <strong>a escolha das entradas de teste</strong> importa tanto.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="slide secao" data-titulo="Parte 1 — Antes e agora">
+  <div class="conteudo">
+    <div class="numero">01</div>
+    <h2>Antes e agora</h2>
+    <p>Como o teste deixou de ser a última etapa e passou a acompanhar todo o desenvolvimento.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="slide" data-titulo="Como era vs. como é">
+  <div class="conteudo">
+    <span class="rotulo">Evolução</span>
+    <h2>Como era × como é hoje</h2>
+    <div class="versus">
+      <div class="cartao ambar">
+        <h3>📜 Antes (modelo cascata)</h3>
+        <ul class="lista">
+          <li>Teste era uma <strong>fase no final</strong>, depois de "terminar" o código</li>
+          <li>Equipe de testes separada recebia o sistema pronto</li>
+          <li>Testes quase todos <strong>manuais</strong>, guiados por planilhas e documentos extensos</li>
+          <li>Defeitos descobertos meses depois de criados</li>
+          <li>Entregas grandes e raras (de meses em meses)</li>
+        </ul>
+      </div>
+      <div class="vs">vs</div>
+      <div class="cartao acento">
+        <h3>⚡ Agora (ágil + DevOps)</h3>
+        <ul class="lista">
+          <li>Teste <strong>desde o início</strong> ("shift-left"): critérios de aceitação já nos requisitos</li>
+          <li>O próprio desenvolvedor escreve testes automatizados</li>
+          <li>Testes rodam <strong>a cada commit</strong> num pipeline de integração contínua (CI)</li>
+          <li>Defeito encontrado em minutos, perto de quem o criou</li>
+          <li>Entregas pequenas e frequentes, com segurança</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pequeno passo">O teste manual não morreu: continua útil para usabilidade, exploração e aceitação do cliente. O que mudou é que o repetitivo passou para a máquina.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="slide" data-titulo="Shift-left e o custo do defeito">
+  <div class="conteudo">
+    <span class="rotulo">Shift-left</span>
+    <h2>Quanto mais tarde, mais caro</h2>
+    <div class="colunas largo-dir meio">
+      <div>
+        <p>Um defeito encontrado ainda no requisito custa uma conversa. O mesmo defeito em produção custa retrabalho, dados corrigidos, suporte e reputação.</p>
+        <div class="caixa dica"><span class="titulo-caixa">Shift-left = puxar o teste para a esquerda</span>
+          Revisar requisitos, escrever critérios de aceitação e testes automatizados <strong>junto</strong> com o código.</div>
+      </div>
+      <div class="cartao">
+        <svg class="diagrama" viewBox="0 0 420 240" role="img" aria-label="Custo relativo de corrigir um defeito por fase, crescente">
+          <g font-size="12" text-anchor="middle">
+            <rect x="20"  y="200" width="55" height="20"  rx="4" fill="var(--acento)"/>
+            <rect x="100" y="180" width="55" height="40"  rx="4" fill="var(--acento)"/>
+            <rect x="180" y="145" width="55" height="75"  rx="4" fill="var(--ambar)"/>
+            <rect x="260" y="90"  width="55" height="130" rx="4" fill="var(--ambar)"/>
+            <rect x="340" y="20"  width="55" height="200" rx="4" fill="var(--vermelho)"/>
+            <text x="47"  y="236">Requisito</text>
+            <text x="127" y="236">Projeto</text>
+            <text x="207" y="236">Código</text>
+            <text x="287" y="236">Teste</text>
+            <text x="367" y="236">Produção</text>
+          </g>
+          <text x="10" y="14" font-size="11" fill="var(--texto-3)">custo para corrigir (ilustrativo)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="slide" data-titulo="Sete princípios do teste">
+  <div class="conteudo">
+    <span class="rotulo">ISTQB</span>
+    <h2>Os 7 princípios do teste</h2>
+    <div class="colunas-4">
+      <div class="cartao passo esmaecer"><h3>1. Mostra presença, não ausência</h3><p class="pequeno">Testes encontram defeitos; não provam que não existem.</p></div>
+      <div class="cartao passo esmaecer"><h3>2. Teste exaustivo é impossível</h3><p class="pequeno">Não dá para testar todas as entradas. Por isso usamos técnicas.</p></div>
+      <div class="cartao passo esmaecer"><h3>3. Testar cedo economiza</h3><p class="pequeno">Shift-left: quanto antes, mais barato.</p></div>
+      <div class="cartao passo esmaecer"><h3>4. Defeitos se agrupam</h3><p class="pequeno">Poucos módulos concentram a maioria dos bugs.</p></div>
+      <div class="cartao passo esmaecer"><h3>5. Paradoxo do pesticida</h3><p class="pequeno">Os mesmos testes, repetidos, param de achar novos defeitos.</p></div>
+      <div class="cartao passo esmaecer"><h3>6. Depende do contexto</h3><p class="pequeno">Testar um app de banco ≠ testar um jogo.</p></div>
+      <div class="cartao passo esmaecer"><h3>7. Ausência de erros é ilusão</h3><p class="pequeno">Sem bugs, mas sem atender o usuário, não serve.</p></div>
+      <div class="cartao acento passo"><h3>💡 Moral</h3><p class="pequeno">Testar é <strong>escolher bem</strong> o que testar.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="slide secao" data-titulo="Parte 2 — Tipos e níveis de teste">
+  <div class="conteudo">
+    <div class="numero">02</div>
+    <h2>Tipos e níveis de teste</h2>
+    <p>O que cada um verifica, quando usar e quanto de cada um ter.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="slide" data-titulo="Pirâmide de testes">
+  <div class="conteudo">
+    <span class="rotulo">Níveis</span>
+    <h2>A pirâmide de testes</h2>
+    <div class="colunas meio">
+      <div class="piramide">
+        <div class="nivel" style="background:var(--vermelho)">Sistema / E2E<small>poucos · lentos</small></div>
+        <div class="nivel" style="background:var(--ambar)">Integração<small>alguns · médios</small></div>
+        <div class="nivel" style="background:var(--acento)">Unidade<small>muitos · rápidos · baratos</small></div>
+      </div>
+      <div>
+        <ul class="lista">
+          <li class="passo">Na <strong>base</strong>: muitos testes pequenos e rápidos, que rodam em milissegundos.</li>
+          <li class="passo">No <strong>meio</strong>: testes que verificam se as partes conversam bem (view + banco, API + serviço).</li>
+          <li class="passo">No <strong>topo</strong>: poucos testes simulando o usuário de ponta a ponta. São lentos e quebram fácil.</li>
+          <li class="passo">O <strong>teste de aceitação</strong> é transversal: confirma, com o cliente, que o requisito foi atendido.</li>
+        </ul>
+        <div class="caixa alerta passo"><span class="titulo-caixa">Antipadrão: casquinha de sorvete 🍦</span>Muito teste manual e de interface, quase nenhum de unidade. Lento e caro de manter.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="slide" data-titulo="Unidade, integração, sistema, aceitação">
+  <div class="conteudo">
+    <span class="rotulo">Níveis</span>
+    <h2>Os quatro níveis, no nosso sistema de biblioteca</h2>
+    <div class="colunas-4">
+      <div class="cartao acento">
+        <h3>Unidade</h3>
+        <p class="pequeno">Testa <strong>uma função ou método isolado</strong>.</p>
+        <p class="pequeno"><em>Ex.:</em> <code>calcular_multa(3)</code> retorna R$ 3,00?</p>
+        <span class="tag ok">Desenvolvedor</span>
+      </div>
+      <div class="cartao ambar">
+        <h3>Integração</h3>
+        <p class="pequeno">Testa <strong>partes conversando</strong>: URL → view → formulário → banco.</p>
+        <p class="pequeno"><em>Ex.:</em> enviar o formulário cria o empréstimo no banco?</p>
+        <span class="tag aviso">Desenvolvedor</span>
+      </div>
+      <div class="cartao vermelho">
+        <h3>Sistema (E2E)</h3>
+        <p class="pequeno">Testa <strong>o sistema inteiro</strong>, como o usuário usa, num navegador.</p>
+        <p class="pequeno"><em>Ex.:</em> logar, abrir a tela, emprestar um livro e ver na lista.</p>
+        <span class="tag nok">Dev / QA</span>
+      </div>
+      <div class="cartao roxo">
+        <h3>Aceitação</h3>
+        <p class="pequeno">Confirma que o <strong>requisito do cliente</strong> foi atendido.</p>
+        <p class="pequeno"><em>Ex.:</em> a bibliotecária usa o sistema e aprova o RF01.</p>
+        <span class="tag roxo">Cliente / PO</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="slide" data-titulo="Teste de aceitação e BDD">
+  <div class="conteudo">
+    <span class="rotulo">Aceitação</span>
+    <h2>Critérios de aceitação: Dado / Quando / Então</h2>
+    <div class="colunas">
+      <div>
+        <p>No mercado, é comum escrever os critérios de aceitação de cada requisito ou história de usuário num formato que <strong>cliente e equipe entendem</strong>.</p>
+        <ul class="lista">
+          <li><strong>Dado</strong> — o contexto, a pré-condição</li>
+          <li><strong>Quando</strong> — a ação do usuário</li>
+          <li><strong>Então</strong> — o resultado esperado</li>
+        </ul>
+        <p class="pequeno">Cada critério vira, depois, um ou mais testes automatizados.</p>
+      </div>
+      <div class="cartao acento">
+        <h4>RF01 — Registrar empréstimo · RN01</h4>
+        <p><strong>Cenário:</strong> aluno no limite de empréstimos<br>
+        <strong class="azul">Dado</strong> que a aluna Ana tem 3 empréstimos ativos<br>
+        <strong class="ambar">Quando</strong> o bibliotecário tentar registrar um novo empréstimo para ela<br>
+        <strong class="acento">Então</strong> o sistema deve recusar<br>
+        <strong class="acento">E</strong> exibir "Aluno não pode realizar novos empréstimos."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section class="slide" data-titulo="Testes funcionais e não funcionais">
+  <div class="conteudo">
+    <span class="rotulo">RF × RNF</span>
+    <h2>Teste funcional × não funcional</h2>
+    <div class="colunas largo-dir">
+      <div>
+        <div class="cartao acento"><h3>Funcional</h3><p class="pequeno">Verifica <strong>o que</strong> o sistema faz. Nasce dos <strong>RF</strong> e das <strong>regras de negócio</strong>.</p></div>
+        <div class="espaco"></div>
+        <div class="cartao azul"><h3>Não funcional</h3><p class="pequeno">Verifica <strong>como</strong> o sistema faz: rapidez, segurança, facilidade de uso. Nasce dos <strong>RNF</strong>.</p></div>
+      </div>
+      <table class="tabela compacta">
+        <tr><th>Tipo de RNF</th><th>Tipo de teste</th><th>Ferramentas comuns</th></tr>
+        <tr><td>Desempenho<br><span class="pequeno">"responder em até 2 s"</span></td><td>Desempenho / tempo de resposta</td><td>teste automatizado, Lighthouse</td></tr>
+        <tr><td>Escalabilidade<br><span class="pequeno">"suportar 500 usuários"</span></td><td>Carga e estresse</td><td>JMeter, Locust, k6</td></tr>
+        <tr><td>Segurança<br><span class="pequeno">"só bibliotecário logado"</span></td><td>Segurança / controle de acesso</td><td>teste automatizado, OWASP ZAP</td></tr>
+        <tr><td>Usabilidade<br><span class="pequeno">"tarefa em até 3 cliques"</span></td><td>Usabilidade (com usuários reais)</td><td>observação, questionários</td></tr>
+        <tr><td>Compatibilidade<br><span class="pequeno">"funcionar no celular"</span></td><td>Compatibilidade / responsividade</td><td>DevTools, Playwright</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section class="slide" data-titulo="Caixa-preta, caixa-branca, regressão, fumaça">
+  <div class="conteudo">
+    <span class="rotulo">Outras classificações</span>
+    <h2>Mais quatro termos que você vai ouvir no mercado</h2>
+    <div class="colunas">
+      <div class="cartao">
+        <h3>⬛ Caixa-preta</h3>
+        <p class="pequeno">Testa olhando só a <strong>especificação</strong>: entrada → saída esperada. Não importa como o código foi escrito. Partição de equivalência e valor limite são técnicas de caixa-preta.</p>
+      </div>
+      <div class="cartao">
+        <h3>⬜ Caixa-branca</h3>
+        <p class="pequeno">Testa olhando o <strong>código</strong>: garantir que cada linha, cada <code>if</code> e cada caminho foram executados. Medida com <strong>cobertura de código</strong>.</p>
+      </div>
+      <div class="cartao">
+        <h3>🔁 Regressão</h3>
+        <p class="pequeno">Rodar de novo os testes antigos depois de uma mudança, para garantir que <strong>o que funcionava continua funcionando</strong>. É o maior motivo para automatizar.</p>
+      </div>
+      <div class="cartao">
+        <h3>💨 Fumaça (smoke test)</h3>
+        <p class="pequeno">Um conjunto pequeno e rápido que verifica o <strong>básico</strong>: o sistema sobe? A página inicial abre? O login funciona? Se falhar, nem adianta continuar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section class="slide" data-titulo="Manual × automatizado">
+  <div class="conteudo">
+    <span class="rotulo">Execução</span>
+    <h2>Teste manual × automatizado</h2>
+    <table class="tabela">
+      <tr><th></th><th>Manual</th><th>Automatizado</th></tr>
+      <tr><td><strong>Quem executa</strong></td><td>Uma pessoa, seguindo passos</td><td>Um programa (código de teste)</td></tr>
+      <tr><td><strong>Velocidade</strong></td><td>Minutos ou horas</td><td>Milissegundos ou segundos</td></tr>
+      <tr><td><strong>Repetição</strong></td><td>Cansativa, sujeita a esquecimentos</td><td>Idêntica toda vez, a cada commit</td></tr>
+      <tr><td><strong>Custo inicial</strong></td><td><span class="tag ok">baixo</span></td><td><span class="tag aviso">maior: precisa escrever o teste</span></td></tr>
+      <tr><td><strong>Melhor para</strong></td><td>Usabilidade, exploração, aparência, aceitação do cliente</td><td>Regras de negócio, regressão, cálculos, APIs</td></tr>
+    </table>
+    <div class="caixa dica"><span class="titulo-caixa">Regra prática</span>Se você vai testar a mesma coisa mais de duas vezes, automatize.</div>
+  </div>
+</section>
+
+<!-- ============================================================ 18 -->
+<section class="slide secao" data-titulo="Parte 3 — Da especificação ao teste">
+  <div class="conteudo">
+    <div class="numero">03</div>
+    <h2>Da especificação ao teste</h2>
+    <p>Como transformar regras de negócio, requisitos e casos de uso em cenários e casos de teste.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 19 -->
+<section class="slide" data-titulo="Estudo de caso: biblioteca">
+  <div class="conteudo">
+    <span class="rotulo">Estudo de caso</span>
+    <h2>Sistema de Empréstimos da Biblioteca do Campus</h2>
+    <div class="colunas-3">
+      <div class="cartao ambar">
+        <h3>Regras de negócio</h3>
+        <ul class="lista pequeno">
+          <li><strong>RN01</strong> — Um aluno pode ter no máximo <strong>3</strong> empréstimos ativos.</li>
+          <li><strong>RN02</strong> — O prazo do empréstimo deve ser de <strong>1 a 14 dias</strong>.</li>
+          <li><strong>RN03</strong> — Aluno com multa pendente não pode pegar livros.</li>
+          <li><strong>RN04</strong> — Multa de <strong>R$ 1,00 por dia</strong> de atraso.</li>
+        </ul>
+      </div>
+      <div class="cartao acento">
+        <h3>Requisitos funcionais</h3>
+        <ul class="lista pequeno">
+          <li><strong>RF01</strong> — O sistema deve permitir ao bibliotecário registrar um empréstimo.</li>
+          <li><strong>RF02</strong> — O sistema deve registrar a devolução e calcular a multa.</li>
+          <li><strong>RF03</strong> — O sistema deve listar os empréstimos ativos.</li>
+        </ul>
+      </div>
+      <div class="cartao azul">
+        <h3>Requisitos não funcionais</h3>
+        <ul class="lista pequeno">
+          <li><strong>RNF01</strong> — A lista de empréstimos deve carregar em menos de <strong>2 segundos</strong>.</li>
+          <li><strong>RNF02</strong> — Apenas bibliotecários <strong>autenticados</strong> podem registrar empréstimos.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pequeno muted">Este é o mesmo tipo de especificação que vocês produziram nas aulas anteriores. Vamos usá-lo até o fim da aula.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 20 -->
+<section class="slide" data-titulo="Caso de uso: Realizar empréstimo">
+  <div class="conteudo">
+    <span class="rotulo">UML</span>
+    <h2>Caso de uso UC01 — Realizar empréstimo</h2>
+    <div class="colunas meio">
+      <svg class="diagrama" viewBox="0 0 520 300" role="img" aria-label="Diagrama de casos de uso: Bibliotecário realiza empréstimo, registra devolução; registrar devolução inclui calcular multa">
+        <!-- ator -->
+        <g class="traco"><circle cx="60" cy="110" r="14"/><path d="M60 124v40M36 140h48M60 164l-20 30M60 164l20 30"/></g>
+        <text x="60" y="218" text-anchor="middle" font-size="14" font-weight="700">Bibliotecário</text>
+        <!-- sistema -->
+        <rect class="sistema" x="140" y="20" width="370" height="265" rx="10"/>
+        <text x="325" y="42" text-anchor="middle" font-size="13" fill="var(--texto-3)">Sistema da Biblioteca</text>
+        <ellipse class="caso" cx="260" cy="95" rx="95" ry="28"/>
+        <text x="260" y="100" text-anchor="middle" font-size="14" font-weight="700">Realizar empréstimo</text>
+        <ellipse class="caso" cx="260" cy="200" rx="95" ry="28"/>
+        <text x="260" y="205" text-anchor="middle" font-size="14">Registrar devolução</text>
+        <ellipse class="caso" cx="430" cy="255" rx="70" ry="22"/>
+        <text x="430" y="260" text-anchor="middle" font-size="13">Calcular multa</text>
+        <path class="traco" d="M84 140L166 104M84 150L166 192"/>
+        <path class="traco" d="M340 214L392 240" stroke-dasharray="6 4"/>
+        <text x="372" y="218" font-size="11" fill="var(--texto-3)">«include»</text>
+      </svg>
+      <div class="cartao">
+        <h4>Fluxo principal</h4>
+        <ol class="lista pequeno">
+          <li>Bibliotecário informa aluno, livro e prazo.</li>
+          <li>Sistema verifica RN01, RN02 e RN03.</li>
+          <li>Sistema registra o empréstimo e exibe a lista.</li>
+        </ol>
+        <h4>Fluxos alternativos</h4>
+        <ul class="lista pequeno">
+          <li><strong>FA1</strong> — Aluno com 3 empréstimos: sistema recusa.</li>
+          <li><strong>FA2</strong> — Aluno com multa: sistema recusa.</li>
+          <li><strong>FA3</strong> — Prazo fora de 1–14: sistema exibe erro.</li>
+          <li><strong>FA4</strong> — Usuário não logado: redireciona ao login.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pequeno passo"><strong>Cada fluxo (principal ou alternativo) é um candidato natural a cenário de teste.</strong></p>
+  </div>
+</section>
+
+<!-- ============================================================ 21 -->
+<section class="slide" data-titulo="Cenário de teste">
+  <div class="conteudo">
+    <span class="rotulo">Cenário de teste</span>
+    <h2>Cenário de teste: <span class="acento">o QUE</span> vamos testar</h2>
+    <p class="lead">Uma situação de uso, em alto nível, que precisa ser verificada. Responde: <em>"que história do usuário eu quero confirmar?"</em></p>
+    <table class="tabela compacta">
+      <tr><th>ID</th><th>Cenário</th><th>Origem</th></tr>
+      <tr class="passo"><td>CN01</td><td>Registrar empréstimo para aluno apto</td><td><span class="tag ok">RF01 · fluxo principal</span></td></tr>
+      <tr class="passo"><td>CN02</td><td>Tentar emprestar para aluno que atingiu o limite</td><td><span class="tag aviso">RN01 · FA1</span></td></tr>
+      <tr class="passo"><td>CN03</td><td>Tentar emprestar para aluno com multa pendente</td><td><span class="tag aviso">RN03 · FA2</span></td></tr>
+      <tr class="passo"><td>CN04</td><td>Informar prazo fora do permitido</td><td><span class="tag aviso">RN02 · FA3</span></td></tr>
+      <tr class="passo"><td>CN05</td><td>Acessar a tela de empréstimo sem estar logado</td><td><span class="tag info">RNF02 · FA4</span></td></tr>
+      <tr class="passo"><td>CN06</td><td>Calcular a multa na devolução</td><td><span class="tag ok">RF02 · RN04</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ 22 -->
+<section class="slide" data-titulo="Caso de teste">
+  <div class="conteudo">
+    <span class="rotulo">Caso de teste</span>
+    <h2>Caso de teste: <span class="acento">COMO</span> vamos testar</h2>
+    <div class="colunas largo-dir">
+      <div>
+        <p>Um conjunto <strong>concreto</strong> de pré-condições, dados de entrada, passos e <strong>resultado esperado</strong>. Precisa ser específico o bastante para que qualquer pessoa (ou programa) execute e chegue à mesma conclusão.</p>
+        <div class="caixa alerta"><span class="titulo-caixa">Sem resultado esperado, não é teste</span>"Testar o empréstimo" não é um caso de teste. "Com 3 ativos, o sistema recusa" é.</div>
+      </div>
+      <table class="tabela compacta">
+        <tr><th colspan="2">CT02.2 — Aluno exatamente no limite</th></tr>
+        <tr><td><strong>Cenário</strong></td><td>CN02 · RN01</td></tr>
+        <tr><td><strong>Pré-condições</strong></td><td>Bibliotecário logado. Aluna Ana (2026001) sem multa e com <strong>3</strong> empréstimos ativos.</td></tr>
+        <tr><td><strong>Entrada</strong></td><td>aluno = Ana · livro = "Eng. de Software" · prazo = 7</td></tr>
+        <tr><td><strong>Passos</strong></td><td>1. Abrir "Novo empréstimo"<br>2. Preencher os dados<br>3. Clicar em Salvar</td></tr>
+        <tr class="destacada"><td><strong>Resultado esperado</strong></td><td>Empréstimo <strong>não</strong> é criado. Mensagem: "Aluno não pode realizar novos empréstimos."</td></tr>
+        <tr><td><strong>Resultado obtido</strong></td><td><span class="tag">preenchido na execução</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 23 -->
+<section class="slide" data-titulo="Cenário × caso de teste">
+  <div class="conteudo">
+    <span class="rotulo">Comparando</span>
+    <h2>Um cenário gera vários casos de teste</h2>
+    <div class="colunas largo-esq meio">
+      <div class="cartao ambar">
+        <h3>CN02 — Aluno que atingiu o limite (RN01)</h3>
+        <table class="tabela compacta">
+          <tr><th>Caso</th><th class="num">Empréstimos ativos</th><th>Esperado</th></tr>
+          <tr class="passo"><td>CT02.1</td><td class="num">2 <span class="pequeno muted">(abaixo)</span></td><td><span class="tag ok">permite</span></td></tr>
+          <tr class="passo"><td>CT02.2</td><td class="num">3 <span class="pequeno muted">(no limite)</span></td><td><span class="tag nok">recusa</span></td></tr>
+          <tr class="passo"><td>CT02.3</td><td class="num">4 <span class="pequeno muted">(acima)</span></td><td><span class="tag nok">recusa</span></td></tr>
+        </table>
+      </div>
+      <table class="tabela compacta">
+        <tr><th></th><th>Cenário</th><th>Caso</th></tr>
+        <tr><td><strong>Pergunta</strong></td><td>O quê?</td><td>Como, com quais dados?</td></tr>
+        <tr><td><strong>Nível</strong></td><td>Alto, geral</td><td>Detalhado, concreto</td></tr>
+        <tr><td><strong>Tem dados?</strong></td><td>Não</td><td>Sim, valores exatos</td></tr>
+        <tr><td><strong>Resultado</strong></td><td>Implícito</td><td>Explícito e verificável</td></tr>
+        <tr><td><strong>Relação</strong></td><td colspan="2">1 cenário → N casos</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 24 -->
+<section class="slide" data-titulo="Matriz de rastreabilidade">
+  <div class="conteudo">
+    <span class="rotulo">Rastreabilidade</span>
+    <h2>Matriz de rastreabilidade: requisito ↔ teste</h2>
+    <p>Liga cada requisito aos testes que o verificam. Responde duas perguntas importantes: <strong>"algum requisito ficou sem teste?"</strong> e <strong>"se eu mudar esta regra, quais testes preciso rever?"</strong></p>
+    <table class="tabela compacta">
+      <tr><th>Requisito / Regra</th><th>Caso de uso</th><th>Cenários</th><th>Casos de teste</th><th>Teste automatizado</th></tr>
+      <tr><td>RF01 · Registrar empréstimo</td><td>UC01</td><td>CN01</td><td>CT01.1</td><td><code>test_registra_emprestimo_valido</code></td></tr>
+      <tr><td>RN01 · Máx. 3 ativos</td><td>UC01 · FA1</td><td>CN02</td><td>CT02.1 – 02.3</td><td><code>LimiteEmprestimosTest</code></td></tr>
+      <tr><td>RN02 · Prazo 1–14</td><td>UC01 · FA3</td><td>CN04</td><td>CT04.1 – 04.6</td><td><code>PrazoValorLimiteTest</code></td></tr>
+      <tr><td>RN03 · Multa bloqueia</td><td>UC01 · FA2</td><td>CN03</td><td>CT03.1</td><td><code>test_com_multa_pendente…</code></td></tr>
+      <tr><td>RN04 · R$ 1/dia</td><td>UC02</td><td>CN06</td><td>CT06.1 – 06.4</td><td><code>CalcularMultaTest</code></td></tr>
+      <tr><td>RNF01 · Lista &lt; 2 s</td><td>—</td><td>—</td><td>CT07.1</td><td><code>DesempenhoListaTest</code></td></tr>
+      <tr><td>RNF02 · Só logado</td><td>UC01 · FA4</td><td>CN05</td><td>CT05.1</td><td><code>test_anonimo_e_redirecionado…</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ 25 -->
+<section class="slide secao" data-titulo="Parte 4 — Técnicas para escolher as entradas">
+  <div class="conteudo">
+    <div class="numero">04</div>
+    <h2>Técnicas para escolher as entradas</h2>
+    <p>Teste exaustivo é impossível. Então, quais valores usar? Três técnicas resolvem a maior parte dos casos do dia a dia.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 26 -->
+<section class="slide" data-titulo="Partição de equivalência">
+  <div class="conteudo">
+    <span class="rotulo">Técnica 1</span>
+    <h2>Partição de equivalência</h2>
+    <p class="lead">Divide as entradas em <strong>classes</strong> que o sistema deveria tratar do mesmo jeito. Testar <strong>um representante</strong> de cada classe já basta.</p>
+    <p><strong>RN02:</strong> o prazo deve ser de 1 a 14 dias.</p>
+    <div class="reta">
+      <div class="faixas">
+        <div class="faixa invalida">inválida: menor que 1</div>
+        <div class="faixa valida">válida: de 1 a 14</div>
+        <div class="faixa invalida">inválida: maior que 14</div>
+      </div>
+    </div>
+    <table class="tabela compacta">
+      <tr><th>Classe</th><th>Representante</th><th>Resultado esperado</th></tr>
+      <tr class="passo"><td>Inválida (abaixo)</td><td class="mono">−3</td><td><span class="tag nok">erro</span></td></tr>
+      <tr class="passo"><td>Válida</td><td class="mono">7</td><td><span class="tag ok">aceita</span></td></tr>
+      <tr class="passo"><td>Inválida (acima)</td><td class="mono">30</td><td><span class="tag nok">erro</span></td></tr>
+      <tr class="passo"><td>Inválida (tipo errado)</td><td class="mono">"sete" / vazio</td><td><span class="tag nok">erro</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ 27 -->
+<section class="slide" data-titulo="Análise de valor limite">
+  <div class="conteudo">
+    <span class="rotulo">Técnica 2</span>
+    <h2>Análise de valor limite</h2>
+    <p class="lead">Os defeitos adoram as <strong>bordas</strong>. Para cada limite, teste o valor <strong>abaixo</strong>, o valor <strong>exato</strong> e o valor <strong>acima</strong>.</p>
+    <div class="reta">
+      <div class="faixas">
+        <div class="faixa invalida">inválida</div>
+        <div class="faixa valida">válida</div>
+        <div class="faixa invalida">inválida</div>
+      </div>
+      <div class="marcas">
+        <span class="marca" style="left:20%">0</span>
+        <span class="marca lim" style="left:25%">1</span>
+        <span class="marca" style="left:30%">2</span>
+        <span class="marca" style="left:70%">13</span>
+        <span class="marca lim" style="left:75%">14</span>
+        <span class="marca" style="left:80%">15</span>
+      </div>
+    </div>
+    <table class="tabela compacta">
+      <tr><th>Caso</th><th class="num">Prazo</th><th>Posição</th><th>Esperado</th></tr>
+      <tr class="passo"><td>CT04.1</td><td class="num mono">0</td><td>abaixo do limite inferior</td><td><span class="tag nok">recusa</span></td></tr>
+      <tr class="passo"><td>CT04.2</td><td class="num mono">1</td><td><strong>no</strong> limite inferior</td><td><span class="tag ok">aceita</span></td></tr>
+      <tr class="passo"><td>CT04.3</td><td class="num mono">2</td><td>logo acima do limite inferior</td><td><span class="tag ok">aceita</span></td></tr>
+      <tr class="passo"><td>CT04.4</td><td class="num mono">13</td><td>logo abaixo do limite superior</td><td><span class="tag ok">aceita</span></td></tr>
+      <tr class="passo"><td>CT04.5</td><td class="num mono">14</td><td><strong>no</strong> limite superior</td><td><span class="tag ok">aceita</span></td></tr>
+      <tr class="passo"><td>CT04.6</td><td class="num mono">15</td><td>acima do limite superior</td><td><span class="tag nok">recusa</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ 28 -->
+<section class="slide" data-titulo="Por que testar os limites?">
+  <div class="conteudo">
+    <span class="rotulo">Por que funciona</span>
+    <h2>Um caractere separa o certo do errado</h2>
+    <div class="colunas">
+      <div>
+        <div class="codigo" data-arquivo="certo.py"><pre><code class="python">
+          def pode_emprestar(ativos):
+              return ativos &lt; 3     # RN01: máximo 3
+        </code></pre></div>
+        <div class="codigo" data-arquivo="com_defeito.py" data-destaque="2"><pre><code class="python">
+          def pode_emprestar(ativos):
+              return ativos &lt;= 3    # 🐞 deixa pegar o 4º
+        </code></pre></div>
+      </div>
+      <table class="tabela compacta">
+        <tr><th class="num">ativos</th><th class="num">certo</th><th class="num">com defeito</th><th>O teste pega?</th></tr>
+        <tr><td class="num mono">0</td><td class="num">True</td><td class="num">True</td><td><span class="tag">não</span></td></tr>
+        <tr><td class="num mono">2</td><td class="num">True</td><td class="num">True</td><td><span class="tag">não</span></td></tr>
+        <tr class="destacada"><td class="num mono"><strong>3</strong></td><td class="num">False</td><td class="num"><strong class="vermelho">True</strong></td><td><span class="tag ok">SIM ✓</span></td></tr>
+        <tr><td class="num mono">4</td><td class="num">False</td><td class="num">False</td><td><span class="tag">não</span></td></tr>
+        <tr><td class="num mono">10</td><td class="num">False</td><td class="num">False</td><td><span class="tag">não</span></td></tr>
+      </table>
+    </div>
+    <div class="caixa erro passo"><span class="titulo-caixa">Conclusão</span>Valores "do meio" (0, 2, 10) passam nos dois códigos. <strong>Só o valor exatamente no limite revela o defeito.</strong> Veremos isso acontecer de verdade no Django daqui a pouco.</div>
+  </div>
+</section>
+
+<!-- ============================================================ 29 -->
+<section class="slide" data-titulo="Valor limite: outros exemplos">
+  <div class="conteudo">
+    <span class="rotulo">Mais exemplos</span>
+    <h2>Valor limite aparece em todo lugar</h2>
+    <table class="tabela">
+      <tr><th>Regra</th><th>Abaixo</th><th>No limite</th><th>Acima</th><th>Também teste</th></tr>
+      <tr><td>Senha com <strong>8 a 20</strong> caracteres</td><td class="mono">7 car.</td><td class="mono">8 e 20 car.</td><td class="mono">21 car.</td><td>vazia, só espaços</td></tr>
+      <tr><td>Idade mínima de <strong>16 anos</strong> para cadastro</td><td class="mono">15</td><td class="mono">16</td><td class="mono">17</td><td>negativo, 0, data futura</td></tr>
+      <tr><td>Desconto para compras <strong>acima de R$ 100,00</strong></td><td class="mono">99,99</td><td class="mono">100,00</td><td class="mono">100,01</td><td>valor negativo</td></tr>
+      <tr><td>Upload de arquivo até <strong>5 MB</strong></td><td class="mono">4,99 MB</td><td class="mono">5 MB</td><td class="mono">5,01 MB</td><td>arquivo vazio (0 B)</td></tr>
+      <tr><td>Multa de R$ 1/dia (RN04)</td><td class="mono">−1 dia</td><td class="mono">0 dia</td><td class="mono">1 dia</td><td>atraso muito grande</td></tr>
+    </table>
+    <div class="caixa alerta passo"><span class="titulo-caixa">Atenção à redação do requisito!</span>"Acima de R$ 100" inclui R$ 100,00? E "a partir de"? Se o requisito é ambíguo, <strong>o teste revela a ambiguidade</strong>: volte ao cliente e esclareça antes de codificar.</div>
+  </div>
+</section>
+
+<!-- ============================================================ 30 -->
+<section class="slide" data-titulo="Tabela de decisão">
+  <div class="conteudo">
+    <span class="rotulo">Técnica 3</span>
+    <h2>Tabela de decisão: quando as regras se combinam</h2>
+    <p>Quando o resultado depende de <strong>várias condições ao mesmo tempo</strong>, liste todas as combinações. Com 2 condições sim/não, são 2 × 2 = 4 casos.</p>
+    <table class="tabela">
+      <tr><th>Condições / Ação</th><th class="num">R1</th><th class="num">R2</th><th class="num">R3</th><th class="num">R4</th></tr>
+      <tr><td>Tem menos de 3 empréstimos ativos? <span class="tag">RN01</span></td><td class="num">S</td><td class="num">S</td><td class="num">N</td><td class="num">N</td></tr>
+      <tr><td>Está sem multa pendente? <span class="tag">RN03</span></td><td class="num">S</td><td class="num">N</td><td class="num">S</td><td class="num">N</td></tr>
+      <tr class="destacada"><td><strong>Pode emprestar?</strong></td><td class="num"><span class="tag ok">SIM</span></td><td class="num"><span class="tag nok">NÃO</span></td><td class="num"><span class="tag nok">NÃO</span></td><td class="num"><span class="tag nok">NÃO</span></td></tr>
+    </table>
+    <p class="pequeno passo">Cada coluna vira um caso de teste. Isso evita o erro comum de testar só "tudo certo" e "tudo errado", esquecendo as combinações intermediárias (R2 e R3).</p>
+  </div>
+</section>
+
+<!-- ============================================================ 31 -->
+<section class="slide" data-titulo="Exercício rápido">
+  <div class="conteudo">
+    <span class="rotulo">Sua vez</span>
+    <h2>Exercício: aprovação na disciplina</h2>
+    <div class="quiz">
+      <div class="cartao">
+        <p><strong>Regra hipotética:</strong> a nota vai de <strong>0 a 100</strong>, com valores inteiros. O aluno é <strong>aprovado</strong> se a nota for <strong>maior ou igual a 60</strong>. Notas fora de 0–100 são inválidas.</p>
+        <p>Quais valores você escolheria para testar com a técnica de valor limite?</p>
+      </div>
+      <div class="resposta passo">
+        <div class="espaco"></div>
+        <table class="tabela compacta">
+          <tr><th>Limite</th><th>Valores</th><th>Esperado</th></tr>
+          <tr><td>Inferior da faixa (0)</td><td class="mono">−1 · 0 · 1</td><td>inválida · reprovado · reprovado</td></tr>
+          <tr class="destacada"><td>Aprovação (60)</td><td class="mono">59 · 60 · 61</td><td>reprovado · <strong>aprovado</strong> · aprovado</td></tr>
+          <tr><td>Superior da faixa (100)</td><td class="mono">99 · 100 · 101</td><td>aprovado · aprovado · inválida</td></tr>
+        </table>
+        <p class="pequeno">São <strong>3 limites</strong> e, portanto, 9 casos. O mais importante para o negócio: <strong>59 × 60</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 32 -->
+<section class="slide secao" data-titulo="Parte 5 — Mão na massa com Django">
+  <div class="conteudo">
+    <div class="numero">05</div>
+    <h2>Mão na massa: testes no Django</h2>
+    <p>Transformando os casos de teste da biblioteca em código que roda sozinho, em segundos, a cada mudança.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 33 -->
+<section class="slide" data-titulo="Como o Django organiza os testes">
+  <div class="conteudo">
+    <span class="rotulo">Django</span>
+    <h2>Como o Django organiza os testes</h2>
+    <div class="colunas">
+      <div>
+        <div class="codigo" data-arquivo="estrutura do app"><pre><code class="texto">
+          biblioteca/
+          ├── models.py
+          ├── forms.py
+          ├── views.py
+          ├── urls.py
+          └── tests/
+              ├── __init__.py      ← obrigatório
+              ├── test_models.py   ← unidade
+              ├── test_regras.py   ← regras com banco
+              └── test_views.py    ← integração
+        </code></pre></div>
+        <div class="codigo" data-arquivo="terminal"><pre><code class="terminal">
+          $ python manage.py test             # todos
+          $ python manage.py test biblioteca  # só um app
+        </code></pre></div>
+      </div>
+      <div>
+        <ul class="lista">
+          <li>Arquivos começam com <code>test</code> e métodos com <code>test_</code>: é assim que o Django os encontra.</li>
+          <li><code>SimpleTestCase</code> → <strong>sem banco</strong>. Ideal para funções puras (mais rápido).</li>
+          <li><code>TestCase</code> → cria um <strong>banco de teste</strong> vazio e desfaz tudo depois de cada teste. Seus dados reais nunca são tocados.</li>
+          <li><code>self.client</code> → um "navegador falso" para chamar URLs.</li>
+        </ul>
+        <div class="caixa dica"><span class="titulo-caixa">Padrão AAA</span>
+          <strong>Arrange</strong> (preparar os dados) → <strong>Act</strong> (executar) → <strong>Assert</strong> (verificar o resultado esperado).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 34 -->
+<section class="slide topo" data-titulo="O código a ser testado">
+  <div class="conteudo">
+    <span class="rotulo">Implementação</span>
+    <h2>O código que implementa as regras</h2>
+    <div class="colunas">
+      <div class="codigo pequeno" data-arquivo="biblioteca/models.py · regras" data-destaque="5-7,9-13,15-18"><pre><code class="python">
+        from decimal import Decimal
+        from django.core.exceptions import ValidationError
+        from django.db import models
+
+        LIMITE_EMPRESTIMOS = 3           # RN01
+        PRAZO_MIN, PRAZO_MAX = 1, 14     # RN02
+        MULTA_POR_DIA = Decimal("1.00")  # RN04
+
+        def calcular_multa(dias_atraso: int) -&gt; Decimal:
+            """RN04: R$ 1,00 por dia de atraso."""
+            if dias_atraso &lt; 0:
+                raise ValueError("Dias de atraso não pode ser negativo.")
+            return MULTA_POR_DIA * dias_atraso
+
+        def validar_prazo(dias: int) -&gt; None:
+            """RN02: o prazo deve ficar entre 1 e 14 dias."""
+            if not PRAZO_MIN &lt;= dias &lt;= PRAZO_MAX:
+                raise ValidationError("Prazo deve estar entre 1 e 14 dias.")
+      </code></pre></div>
+      <div class="codigo pequeno" data-arquivo="biblioteca/models.py · modelos" data-destaque="9-12,17"><pre><code class="python">
+        class Aluno(models.Model):
+            matricula = models.CharField(max_length=20, unique=True)
+            nome = models.CharField(max_length=100)
+            multa_pendente = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+
+            def emprestimos_ativos(self) -&gt; int:
+                return self.emprestimos.filter(devolvido_em__isnull=True).count()
+
+            def pode_emprestar(self) -&gt; bool:
+                """RN01 (limite de 3) + RN03 (sem multa pendente)."""
+                return (self.multa_pendente == 0
+                        and self.emprestimos_ativos() &lt; LIMITE_EMPRESTIMOS)
+
+        class Emprestimo(models.Model):
+            aluno = models.ForeignKey(Aluno, on_delete=models.CASCADE, related_name="emprestimos")
+            livro = models.ForeignKey("Livro", on_delete=models.CASCADE)
+            prazo_dias = models.PositiveIntegerField(validators=[validar_prazo])
+            devolvido_em = models.DateField(null=True, blank=True)
+      </code></pre></div>
+    </div>
+    <div class="colunas-3">
+      <div class="caixa dica"><span class="titulo-caixa">Regras em funções pequenas</span>Código com nomes claros e responsabilidades pequenas é fácil de testar.</div>
+      <div class="caixa"><span class="titulo-caixa">Rastreabilidade no código</span>Constantes com o nome da regra (<code>LIMITE_EMPRESTIMOS</code>) e comentários <code># RN01</code>.</div>
+      <div class="caixa"><span class="titulo-caixa">Um só lugar para cada regra</span><code>validar_prazo</code> vale no formulário e no admin; <code>pode_emprestar()</code> junta RN01 e RN03.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 35 -->
+<section class="slide topo" data-titulo="Teste de unidade: multa">
+  <div class="conteudo">
+    <span class="rotulo">Teste de unidade · RN04</span>
+    <h2>Teste de unidade: <code>calcular_multa</code></h2>
+    <div class="colunas largo-esq">
+      <div class="codigo" data-arquivo="biblioteca/tests/test_models.py"><pre><code class="python">
+        from decimal import Decimal
+        from django.test import SimpleTestCase
+        from biblioteca.models import calcular_multa
+
+
+        class CalcularMultaTest(SimpleTestCase):
+            """Teste de UNIDADE da RN04 — não usa banco de dados."""
+
+            def test_sem_atraso_nao_gera_multa(self):
+                self.assertEqual(calcular_multa(0), Decimal("0.00"))
+
+            def test_um_dia_de_atraso_gera_um_real(self):
+                self.assertEqual(calcular_multa(1), Decimal("1.00"))
+
+            def test_dez_dias_de_atraso_geram_dez_reais(self):
+                self.assertEqual(calcular_multa(10), Decimal("10.00"))
+
+            def test_atraso_negativo_gera_erro(self):
+                with self.assertRaises(ValueError):
+                    calcular_multa(-1)
+      </code></pre></div>
+      <div>
+        <table class="tabela compacta">
+          <tr><th>Caso</th><th class="num">Entrada</th><th>Esperado</th></tr>
+          <tr><td>CT06.1</td><td class="num mono">0</td><td>R$ 0,00</td></tr>
+          <tr><td>CT06.2</td><td class="num mono">1</td><td>R$ 1,00</td></tr>
+          <tr><td>CT06.3</td><td class="num mono">10</td><td>R$ 10,00</td></tr>
+          <tr><td>CT06.4</td><td class="num mono">−1</td><td>erro</td></tr>
+        </table>
+        <div class="espaco"></div>
+        <ul class="lista pequeno">
+          <li>Cada caso de teste da tabela virou <strong>um método</strong>.</li>
+          <li>O <strong>nome do método</strong> descreve o comportamento esperado. Quando falhar, você já sabe o que quebrou.</li>
+          <li><code>assertRaises</code> verifica que um erro <strong>deve</strong> acontecer: entrada inválida também é teste.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 36 -->
+<section class="slide topo" data-titulo="Valor limite em código">
+  <div class="conteudo">
+    <span class="rotulo">Valor limite · RN02</span>
+    <h2>Valor limite em código com <code>subTest</code></h2>
+    <div class="colunas largo-esq">
+      <div class="codigo" data-arquivo="biblioteca/tests/test_models.py (continuação)" data-destaque="9,14"><pre><code class="python">
+        from django.core.exceptions import ValidationError
+        from biblioteca.models import validar_prazo
+
+
+        class PrazoValorLimiteTest(SimpleTestCase):
+            """RN02 — prazo válido: 1 a 14 dias."""
+
+            def test_prazos_validos(self):
+                for dias in [1, 2, 7, 13, 14]:        # limites + meio
+                    with self.subTest(dias=dias):
+                        validar_prazo(dias)            # não pode lançar erro
+
+            def test_prazos_invalidos(self):
+                for dias in [-1, 0, 15, 100]:          # abaixo e acima
+                    with self.subTest(dias=dias):
+                        with self.assertRaises(ValidationError):
+                            validar_prazo(dias)
+      </code></pre></div>
+      <div>
+        <div class="reta" style="margin-top:.4rem">
+          <div class="faixas"><div class="faixa invalida">✗</div><div class="faixa valida">✓</div><div class="faixa invalida">✗</div></div>
+          <div class="marcas">
+            <span class="marca" style="left:20%">0</span><span class="marca lim" style="left:25%">1</span><span class="marca" style="left:30%">2</span>
+            <span class="marca" style="left:70%">13</span><span class="marca lim" style="left:75%">14</span><span class="marca" style="left:80%">15</span>
+          </div>
+        </div>
+        <ul class="lista pequeno">
+          <li><code>subTest</code> roda o mesmo teste com <strong>vários valores</strong> e, se um falhar, mostra qual foi (ex.: <code>dias=15</code>).</li>
+          <li>Os valores saem direto da tabela de <strong>valor limite</strong> e da <strong>partição de equivalência</strong>.</li>
+          <li>Um teste para os válidos e outro para os inválidos deixa a intenção clara.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 37 -->
+<section class="slide topo" data-titulo="Regras de negócio com banco">
+  <div class="conteudo">
+    <span class="rotulo">Regra de negócio · RN01 + RN03</span>
+    <h2>Testando regras que dependem do banco</h2>
+    <div class="colunas largo-esq">
+      <div class="codigo mini" data-arquivo="biblioteca/tests/test_regras.py" data-destaque="8-11"><pre><code class="python">
+        from decimal import Decimal
+        from django.test import TestCase
+        from biblioteca.models import Aluno, Emprestimo, Livro
+
+        class LimiteEmprestimosTest(TestCase):
+            """RN01 (máx. 3 ativos) e RN03 (multa bloqueia)."""
+
+            def setUp(self):                                   # Arrange
+                self.aluno = Aluno.objects.create(matricula="2026001",
+                                                  nome="Ana")
+                self.livro = Livro.objects.create(titulo="Eng. de Software")
+
+            def emprestar(self, quantidade):
+                for _ in range(quantidade):
+                    Emprestimo.objects.create(aluno=self.aluno,
+                                              livro=self.livro, prazo_dias=7)
+
+            def test_abaixo_do_limite_pode_emprestar(self):   # 2 ativos
+                self.emprestar(2)                              # Act
+                self.assertTrue(self.aluno.pode_emprestar())   # Assert
+
+            def test_no_limite_nao_pode_emprestar(self):      # 3 ativos
+                self.emprestar(3)
+                self.assertFalse(self.aluno.pode_emprestar())
+
+            def test_acima_do_limite_nao_pode_emprestar(self):  # 4 ativos
+                self.emprestar(4)
+                self.assertFalse(self.aluno.pode_emprestar())
+
+            def test_com_multa_pendente_nao_pode_emprestar(self):
+                self.aluno.multa_pendente = Decimal("2.00")
+                self.aluno.save()
+                self.assertFalse(self.aluno.pode_emprestar())
+      </code></pre></div>
+      <div>
+        <ul class="lista pequeno">
+          <li><code>setUp</code> roda <strong>antes de cada teste</strong>: todo teste começa com um aluno e um livro novos, num banco limpo.</li>
+          <li>Os três primeiros testes são <strong>exatamente</strong> os casos CT02.1, CT02.2 e CT02.3: abaixo, no e acima do limite.</li>
+          <li>O último cobre a RN03 (coluna R2 da tabela de decisão).</li>
+          <li>Os comentários <code># Arrange / Act / Assert</code> mostram o padrão AAA.</li>
+        </ul>
+        <div class="caixa"><span class="titulo-caixa">Por que <code>TestCase</code> aqui?</span>Porque <code>pode_emprestar()</code> consulta o banco. Para funções puras, prefira <code>SimpleTestCase</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 38 -->
+<section class="slide" data-titulo="Rodando os testes">
+  <div class="conteudo">
+    <span class="rotulo">Execução</span>
+    <h2>Rodando: tudo verde ✅</h2>
+    <div class="codigo" data-arquivo="terminal"><pre><code class="terminal">
+      $ python manage.py test biblioteca
+      Found 14 test(s).
+      Creating test database for alias 'default'...
+      System check identified no issues (0 silenced).
+      ..............
+      ----------------------------------------------------------------------
+      Ran 14 tests in 2.741s
+
+      OK
+      Destroying test database for alias 'default'...
+    </code></pre></div>
+    <div class="colunas-3">
+      <div class="cartao"><h4>Cada <code>.</code></h4><p class="pequeno">É um teste que passou. <code>F</code> = falhou (resultado diferente do esperado). <code>E</code> = erro (exceção inesperada).</p></div>
+      <div class="cartao"><h4>Banco de teste</h4><p class="pequeno">O Django cria um banco só para os testes e o destrói no final. Seus dados de desenvolvimento ficam intactos.</p></div>
+      <div class="cartao"><h4>14 testes, ~3 s</h4><p class="pequeno">Rodar tudo de novo depois de qualquer mudança custa segundos. Isso é teste de <strong>regressão</strong> de graça.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 39 -->
+<section class="slide" data-titulo="Quando o teste pega o defeito">
+  <div class="conteudo">
+    <span class="rotulo">Execução</span>
+    <h2>E se alguém trocar <code>&lt;</code> por <code>&lt;=</code>? 🐞</h2>
+    <div class="codigo pequeno" data-arquivo="terminal" data-destaque="4,6,11"><pre><code class="terminal">
+      $ python manage.py test biblioteca
+      Found 14 test(s).
+      Creating test database for alias 'default'...
+      ...F..........
+      ======================================================================
+      FAIL: test_no_limite_nao_pode_emprestar (biblioteca.tests.test_regras.LimiteEmprestimosTest)
+      ----------------------------------------------------------------------
+      Traceback (most recent call last):
+        File "biblioteca/tests/test_regras.py", line 27, in test_no_limite_nao_pode_emprestar
+          self.assertFalse(self.aluno.pode_emprestar())
+      AssertionError: True is not false
+
+      ----------------------------------------------------------------------
+      Ran 14 tests in 2.814s
+
+      FAILED (failures=1)
+    </code></pre></div>
+    <div class="colunas">
+      <div class="caixa erro"><span class="titulo-caixa">Só 1 de 14 falhou. Qual?</span>Exatamente o teste <strong>no limite</strong> (3 empréstimos). Os testes com 2 e com 4 continuaram passando. É a tabela do slide "Um caractere separa o certo do errado", agora acontecendo de verdade.</div>
+      <div class="caixa dica"><span class="titulo-caixa">Leia a falha como uma história</span>O <strong>nome do teste</strong> diz a regra quebrada, a <strong>linha</strong> mostra onde, e a <strong>mensagem</strong> mostra o esperado (False) e o obtido (True).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 40 -->
+<section class="slide topo" data-titulo="Teste de integração com o Client">
+  <div class="conteudo">
+    <span class="rotulo">Integração · RF01 · RN02 · RNF02</span>
+    <h2>Teste de integração com <code>self.client</code></h2>
+    <div class="colunas largo-esq">
+      <div class="codigo mini" data-arquivo="biblioteca/tests/test_views.py"><pre><code class="python">
+        from django.contrib.auth.models import User
+        from django.test import TestCase
+        from django.urls import reverse
+        from biblioteca.models import Aluno, Emprestimo, Livro
+
+        class NovoEmprestimoViewTest(TestCase):
+            """Teste de INTEGRAÇÃO: URL + view + form + model + banco."""
+
+            def setUp(self):
+                self.url = reverse("biblioteca:novo_emprestimo")
+                User.objects.create_user("bib", password="senha123")
+                self.aluno = Aluno.objects.create(matricula="2026001", nome="Ana")
+                self.livro = Livro.objects.create(titulo="Django para Iniciantes")
+
+            def test_anonimo_e_redirecionado_para_login(self):        # RNF02
+                resposta = self.client.get(self.url)
+                self.assertRedirects(resposta, f"/accounts/login/?next={self.url}",
+                                     fetch_redirect_response=False)
+
+            def test_registra_emprestimo_valido(self):                # RF01
+                self.client.login(username="bib", password="senha123")
+                resposta = self.client.post(self.url, {
+                    "aluno": self.aluno.pk, "livro": self.livro.pk,
+                    "prazo_dias": 7})
+                self.assertRedirects(resposta,
+                                     reverse("biblioteca:lista_emprestimos"))
+                self.assertEqual(Emprestimo.objects.count(), 1)
+
+            def test_prazo_acima_do_limite_e_rejeitado(self):         # RN02
+                self.client.login(username="bib", password="senha123")
+                resposta = self.client.post(self.url, {
+                    "aluno": self.aluno.pk, "livro": self.livro.pk,
+                    "prazo_dias": 15})
+                self.assertEqual(resposta.status_code, 200)   # volta ao form
+                self.assertIn("prazo_dias", resposta.context["form"].errors)
+                self.assertEqual(Emprestimo.objects.count(), 0)
+      </code></pre></div>
+      <div>
+        <ul class="lista pequeno">
+          <li>Agora não testamos uma função isolada: a requisição passa por <strong>URL → view → formulário → model → banco</strong>.</li>
+          <li><strong>Segurança (RNF02)</strong>: sem login, a resposta deve ser um redirecionamento para a tela de login.</li>
+          <li><strong>Caminho feliz (RF01)</strong>: o POST válido cria 1 empréstimo e redireciona para a lista.</li>
+          <li><strong>Caminho triste (RN02)</strong>: com prazo 15, o formulário volta com erro e <strong>nada</strong> é salvo.</li>
+        </ul>
+        <div class="caixa alerta"><span class="titulo-caixa">Sempre verifique o efeito</span>Não basta checar o <code>status_code</code>. Confira também se o banco mudou (ou não mudou) como esperado.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 41 -->
+<section class="slide topo" data-titulo="Testando requisitos não funcionais">
+  <div class="conteudo">
+    <span class="rotulo">RNF01 · desempenho</span>
+    <h2>Dá para testar RNF também</h2>
+    <div class="colunas largo-esq">
+      <div class="codigo" data-arquivo="biblioteca/tests/test_views.py (continuação)" data-destaque="10-14"><pre><code class="python">
+        import time
+
+
+        class DesempenhoListaTest(TestCase):
+            """RNF01: a lista deve responder em menos de 2 segundos."""
+
+            def test_lista_responde_em_menos_de_2s(self):
+                User.objects.create_user("bib", password="senha123")
+                self.client.login(username="bib", password="senha123")
+                inicio = time.perf_counter()
+                resposta = self.client.get(reverse("biblioteca:lista_emprestimos"))
+                duracao = time.perf_counter() - inicio
+                self.assertEqual(resposta.status_code, 200)
+                self.assertLess(duracao, 2.0)
+      </code></pre></div>
+      <div>
+        <p>Um RNF bem escrito é <strong>mensurável</strong>. "O sistema deve ser rápido" não dá para testar. "Responder em menos de 2 s" dá.</p>
+        <div class="caixa alerta"><span class="titulo-caixa">Limitação</span>Este teste mede <strong>um</strong> acesso, na máquina do desenvolvedor. Para muitos usuários simultâneos, usa-se teste de <strong>carga</strong> com ferramentas como <strong>Locust</strong> (em Python), JMeter ou k6.</div>
+        <p class="pequeno">O RNF02 (segurança) já foi testado no slide anterior: <code>test_anonimo_e_redirecionado_para_login</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 42 -->
+<section class="slide topo" data-titulo="Teste de sistema (E2E)">
+  <div class="conteudo">
+    <span class="rotulo">Sistema / E2E</span>
+    <h2>Teste de sistema: um navegador de verdade</h2>
+    <div class="colunas largo-esq">
+      <div class="codigo mini" data-arquivo="biblioteca/tests/test_e2e.py"><pre><code class="python">
+        # Requer: pip install selenium  (e o Firefox instalado)
+        from django.contrib.auth.models import User
+        from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+        from selenium.webdriver import Firefox
+        from selenium.webdriver.common.by import By
+
+
+        class LoginE2ETest(StaticLiveServerTestCase):
+
+            @classmethod
+            def setUpClass(cls):
+                super().setUpClass()
+                cls.navegador = Firefox()
+
+            @classmethod
+            def tearDownClass(cls):
+                cls.navegador.quit()
+                super().tearDownClass()
+
+            def test_bibliotecario_entra_e_ve_a_lista(self):
+                User.objects.create_user("bib", password="senha123")
+                self.navegador.get(f"{self.live_server_url}/accounts/login/")
+                self.navegador.find_element(By.NAME, "username").send_keys("bib")
+                self.navegador.find_element(By.NAME, "password").send_keys("senha123")
+                self.navegador.find_element(By.CSS_SELECTOR, "button[type=submit]").click()
+                self.navegador.get(f"{self.live_server_url}/emprestimos/")
+                self.assertIn("Empréstimos", self.navegador.title)
+      </code></pre></div>
+      <div>
+        <ul class="lista pequeno">
+          <li><code>StaticLiveServerTestCase</code> sobe um servidor Django real durante o teste.</li>
+          <li>O Selenium abre o navegador, digita e clica <strong>como um usuário</strong>.</li>
+          <li>Alternativa moderna e muito usada no mercado: <strong>Playwright</strong>.</li>
+        </ul>
+        <div class="caixa alerta"><span class="titulo-caixa">Topo da pirâmide</span>Testes E2E são lentos e sensíveis a mudanças de layout. Use poucos, só para os fluxos <strong>mais críticos</strong> (login, compra, matrícula…).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 43 -->
+<section class="slide" data-titulo="Cobertura de código">
+  <div class="conteudo">
+    <span class="rotulo">Caixa-branca</span>
+    <h2>Cobertura de código</h2>
+    <div class="colunas largo-esq">
+      <div class="codigo" data-arquivo="terminal" data-destaque="7"><pre><code class="terminal">
+        $ pip install coverage
+        $ coverage run manage.py test biblioteca
+        $ coverage report
+        Name                     Stmts   Miss  Cover
+        --------------------------------------------
+        biblioteca/admin.py          1      0   100%
+        biblioteca/forms.py         11      1    91%
+        biblioteca/models.py        33      0   100%
+        biblioteca/urls.py           4      0   100%
+        biblioteca/views.py         15      0   100%
+        --------------------------------------------
+        TOTAL                       67      1    99%
+      </code></pre></div>
+      <div>
+        <p>Mostra <strong>quais linhas</strong> foram executadas pelos testes. A linha que falta em <code>forms.py</code> é a mensagem de recusa do aluno sem permissão: <strong>nenhum teste de integração tentou esse caminho</strong>. Um bom próximo teste!</p>
+        <div class="caixa erro"><span class="titulo-caixa">100% de cobertura ≠ sem defeitos</span>Cobertura diz que a linha <em>rodou</em>, não que o resultado foi <em>verificado</em>. Um teste sem <code>assert</code> também "cobre" código.</div>
+        <p class="pequeno">Use <code>coverage html</code> para ver, linha a linha, o que ficou de fora.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 44 -->
+<section class="slide" data-titulo="TDD">
+  <div class="conteudo">
+    <span class="rotulo">Prática de mercado</span>
+    <h2>TDD: escrever o teste <em>antes</em> do código</h2>
+    <div class="colunas meio">
+      <svg class="diagrama" viewBox="0 0 360 320" role="img" aria-label="Ciclo do TDD: vermelho, verde, refatorar">
+        <defs><marker id="ponta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--texto-3)"/></marker></defs>
+        <path d="M205 70 A110 110 0 0 1 280 215" class="traco" stroke="var(--texto-3)" marker-end="url(#ponta)"/>
+        <path d="M230 262 A110 110 0 0 1 120 262" class="traco" stroke="var(--texto-3)" marker-end="url(#ponta)"/>
+        <path d="M78 215 A110 110 0 0 1 150 70" class="traco" stroke="var(--texto-3)" marker-end="url(#ponta)"/>
+        <circle cx="180" cy="55" r="48" fill="var(--vermelho)"/>
+        <text x="180" y="52" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" style="fill:#fff">VERMELHO</text>
+        <text x="180" y="70" text-anchor="middle" font-size="11" style="fill:#fff">teste falha</text>
+        <circle cx="290" cy="240" r="48" fill="var(--acento)"/>
+        <text x="290" y="237" text-anchor="middle" font-size="16" font-weight="800" style="fill:#fff">VERDE</text>
+        <text x="290" y="255" text-anchor="middle" font-size="11" style="fill:#fff">teste passa</text>
+        <circle cx="70" cy="240" r="48" fill="var(--azul)"/>
+        <text x="70" y="237" text-anchor="middle" font-size="14" font-weight="800" style="fill:#fff">REFATORAR</text>
+        <text x="70" y="255" text-anchor="middle" font-size="11" style="fill:#fff">melhora o código</text>
+      </svg>
+      <ol class="lista">
+        <li class="passo"><strong class="vermelho">Vermelho:</strong> escreva um teste para a próxima regra (ex.: RN02). Ele falha, porque o código ainda não existe.</li>
+        <li class="passo"><strong class="acento">Verde:</strong> escreva o <strong>mínimo</strong> de código para o teste passar.</li>
+        <li class="passo"><strong class="azul">Refatorar:</strong> melhore nomes e estrutura com segurança: os testes avisam se algo quebrar.</li>
+        <li class="passo">Repita, um passo pequeno de cada vez.</li>
+      </ol>
+    </div>
+    <p class="pequeno passo">Conexão com a especificação: no TDD, o <strong>caso de teste</strong> que vocês escreveram na fase de requisitos vira o primeiro código do projeto.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 45 -->
+<section class="slide topo" data-titulo="Testes no pipeline de CI">
+  <div class="conteudo">
+    <span class="rotulo">Mercado</span>
+    <h2>Integração contínua: testes a cada <em>push</em></h2>
+    <div class="colunas">
+      <div>
+        <div class="codigo pequeno" data-arquivo=".github/workflows/testes.yml"><pre><code class="yaml">
+          name: testes
+          on: [push, pull_request]
+
+          jobs:
+            testes:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v4
+                - uses: actions/setup-python@v5
+                  with:
+                    python-version: "3.12"
+                - run: pip install -r requirements.txt
+                - run: python manage.py test
+        </code></pre></div>
+        <p class="pequeno">No GitLab, a ideia é a mesma, com o arquivo <code>.gitlab-ci.yml</code>.</p>
+      </div>
+      <div>
+        <div class="fluxo vertical">
+          <div class="etapa">💻 <strong>git push</strong></div>
+          <div class="etapa">⚙️ Servidor de CI instala e roda <strong>todos os testes</strong></div>
+          <div class="etapa feito">✅ Passou → pode fazer <em>merge</em> e implantar</div>
+          <div class="etapa" style="border-color:var(--vermelho)">❌ Falhou → o código não entra na branch principal</div>
+        </div>
+        <h4>Ferramentas mais usadas com Python</h4>
+        <p class="pequeno"><span class="tag">unittest / Django test</span> <span class="tag">pytest + pytest-django</span> <span class="tag">coverage</span> <span class="tag">Selenium</span> <span class="tag">Playwright</span> <span class="tag">Locust</span> <span class="tag">Postman</span> <span class="tag">GitHub Actions</span> <span class="tag">GitLab CI</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 46 -->
+<section class="slide" data-titulo="Boas práticas">
+  <div class="conteudo">
+    <span class="rotulo">Boas práticas</span>
+    <h2>Bons testes são F.I.R.S.T.</h2>
+    <div class="colunas-3">
+      <div class="cartao acento"><h3>F — Fast</h3><p class="pequeno">Rápidos. Se demoram, ninguém roda.</p></div>
+      <div class="cartao acento"><h3>I — Independent</h3><p class="pequeno">Independentes: a ordem não importa; um não depende do outro.</p></div>
+      <div class="cartao acento"><h3>R — Repeatable</h3><p class="pequeno">Mesmo resultado em qualquer máquina, a qualquer hora.</p></div>
+      <div class="cartao acento"><h3>S — Self-validating</h3><p class="pequeno">Passou ou falhou, sem ninguém precisar olhar a tela.</p></div>
+      <div class="cartao acento"><h3>T — Timely</h3><p class="pequeno">Escritos junto com o código, não "depois, quando der tempo".</p></div>
+      <div class="cartao ambar">
+        <h3>E também…</h3>
+        <ul class="lista pequeno">
+          <li>Nomes que descrevem o comportamento</li>
+          <li>Um comportamento por teste</li>
+          <li>Padrão AAA</li>
+          <li>Teste também o caminho triste</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 47 -->
+<section class="slide" data-titulo="Atividade prática">
+  <div class="conteudo">
+    <span class="rotulo">Atividade</span>
+    <h2>Atividade: testando o projeto da sua equipe</h2>
+    <div class="colunas largo-esq">
+      <ol class="lista">
+        <li>Escolha <strong>1 requisito funcional</strong> e <strong>2 regras de negócio</strong> da especificação que a equipe já produziu.</li>
+        <li>A partir do caso de uso, escreva <strong>3 cenários de teste</strong> (fluxo principal + alternativos).</li>
+        <li>Para uma regra com faixa ou limite numérico, monte a tabela de <strong>valor limite</strong> (abaixo, no limite, acima).</li>
+        <li>Detalhe <strong>4 casos de teste</strong> com pré-condições, entradas, passos e resultado esperado.</li>
+        <li>Implemente <strong>pelo menos 3</strong> deles no Django (1 de unidade e 1 de integração, no mínimo).</li>
+        <li>Monte a <strong>matriz de rastreabilidade</strong> requisito ↔ caso ↔ teste automatizado.</li>
+      </ol>
+      <div class="cartao acento">
+        <h3>Entrega</h3>
+        <ul class="checks pequeno">
+          <li>Documento com cenários, casos e matriz</li>
+          <li>Pasta <code>tests/</code> no repositório da equipe</li>
+          <li>Print do <code>python manage.py test</code> passando</li>
+          <li><strong>Bônus:</strong> relatório do <code>coverage</code></li>
+        </ul>
+        <div class="caixa alerta"><span class="titulo-caixa">Dica</span>Se não conseguir escrever o resultado esperado, o requisito está ambíguo. Anote e revise a especificação!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 48 -->
+<section class="slide" data-titulo="Revisão">
+  <div class="conteudo">
+    <span class="rotulo">Revisão</span>
+    <h2>Para levar desta aula</h2>
+    <div class="colunas">
+      <ul class="checks">
+        <li class="passo">Testar é <strong>comparar o obtido com o esperado</strong>, e o esperado vem dos requisitos e regras de negócio.</li>
+        <li class="passo">Erro (pessoa) → defeito (código) → falha (execução).</li>
+        <li class="passo">O teste saiu do fim do processo e passou a acompanhar todo o desenvolvimento.</li>
+        <li class="passo">Pirâmide: muitos testes de unidade, alguns de integração, poucos E2E.</li>
+      </ul>
+      <ul class="checks">
+        <li class="passo"><strong>Cenário</strong> = o quê. <strong>Caso</strong> = como, com dados e resultado esperado.</li>
+        <li class="passo">Partição de equivalência + <strong>valor limite</strong> (abaixo · no · acima) + tabela de decisão.</li>
+        <li class="passo">No Django: <code>SimpleTestCase</code>, <code>TestCase</code>, <code>self.client</code> e <code>python manage.py test</code>.</li>
+        <li class="passo">Testes automatizados + CI = segurança para mudar o código.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 49 -->
+<section class="slide" data-titulo="Referências">
+  <div class="conteudo">
+    <span class="rotulo">Para aprofundar</span>
+    <h2>Referências</h2>
+    <ul class="lista">
+      <li>DELAMARO, M.; MALDONADO, J. C.; JINO, M. <em>Introdução ao Teste de Software</em>. 2. ed. Rio de Janeiro: Elsevier, 2016.</li>
+      <li>MYERS, G. J.; SANDLER, C.; BADGETT, T. <em>The Art of Software Testing</em>. 3. ed. Hoboken: Wiley, 2011.</li>
+      <li>PRESSMAN, R. S.; MAXIM, B. R. <em>Engenharia de Software: uma abordagem profissional</em>. 9. ed. Porto Alegre: AMGH, 2021.</li>
+      <li>SOMMERVILLE, I. <em>Engenharia de Software</em>. 10. ed. São Paulo: Pearson, 2019.</li>
+      <li>ISTQB / BSTQB. <em>Certified Tester Foundation Level — Syllabus</em> (versão 4.0). Disponível em: bstqb.online.</li>
+      <li>DJANGO SOFTWARE FOUNDATION. <em>Writing and running tests</em>. Documentação oficial: docs.djangoproject.com/en/stable/topics/testing/</li>
+    </ul>
+    <div class="espaco"></div>
+    <p class="lead">Dúvidas? 🙋 &nbsp;Bons testes!</p>
+  </div>
+</section>
+
+</main>
+<script>
+/* =====================================================================
+   MOTOR DE SLIDES — Projeto de Desenvolvimento de Software (PDS) · IFRN Pau dos Ferros · Prof. Ciro Moura
+   Funciona offline, sem bibliotecas externas.
+   Basta a página ter <main id="deck"> com vários <section class="slide">
+   e carregar este arquivo no fim do <body>.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------
+     Utilidades
+     ------------------------------------------------------------------ */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const PREFIXO = "slides-pds:";
+  const salvar = (k, v) => { try { localStorage.setItem(PREFIXO + k, v); } catch (e) { /* sem armazenamento */ } };
+  const ler = (k) => { try { return localStorage.getItem(PREFIXO + k); } catch (e) { return null; } };
+  const escapar = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const deck = $("#deck");
+  if (!deck) { console.warn("slides.js: elemento <main id=\"deck\"> não encontrado."); return; }
+  const slides = $$(":scope > .slide", deck);
+  const total = slides.length;
+  let atual = 0;
+
+  /* ------------------------------------------------------------------
+     1. Realce de sintaxe (Python, terminal e YAML) — sem dependências
+     ------------------------------------------------------------------ */
+  const PY_KW = new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
+  const PY_BI = new Set("print len range int str float bool list dict set tuple super isinstance enumerate zip open sum min max abs any all sorted type ValueError TypeError Exception KeyError".split(" "));
+
+  function realcarPython(src) {
+    const re = /(#[^\n]*)|((?:[rRbBfFuU]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(@[\w.]+)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+    let out = "", ult = 0, m, anterior = "";
+    while ((m = re.exec(src))) {
+      out += escapar(src.slice(ult, m.index));
+      const [tok, co, st, de, nu, pal] = m;
+      if (co) out += `<span class="tk-co">${escapar(co)}</span>`;
+      else if (st) out += `<span class="tk-st">${escapar(st)}</span>`;
+      else if (de) out += `<span class="tk-de">${escapar(de)}</span>`;
+      else if (nu) out += `<span class="tk-nu">${nu}</span>`;
+      else if (pal) {
+        if (anterior === "def") out += `<span class="tk-fn">${pal}</span>`;
+        else if (anterior === "class") out += `<span class="tk-cl">${pal}</span>`;
+        else if (PY_KW.has(pal)) out += `<span class="tk-kw">${pal}</span>`;
+        else if (pal === "self" || pal === "cls") out += `<span class="tk-se">${pal}</span>`;
+        else if (PY_BI.has(pal)) out += `<span class="tk-bi">${pal}</span>`;
+        else if (/^[A-Z]/.test(pal)) out += `<span class="tk-cl">${pal}</span>`;
+        else out += pal;
+        anterior = pal;
+        ult = re.lastIndex; continue;
+      }
+      anterior = "";
+      ult = re.lastIndex;
+    }
+    return out + escapar(src.slice(ult));
+  }
+
+  function realcarTerminal(src) {
+    return src.split("\n").map((linha) => {
+      let h = escapar(linha);
+      if (/^\s*\$ /.test(linha)) return h.replace(/^(\s*)\$ /, '$1<span class="tk-pr">$</span> ');
+      if (/^\s*#/.test(linha)) return `<span class="tk-co">${h}</span>`;
+      h = h.replace(/\b(OK|PASSED|passou)\b/g, '<span class="tk-ok">$1</span>');
+      h = h.replace(/\b(FAIL(?:ED)?|ERROR|AssertionError|falhou)\b/g, '<span class="tk-er">$1</span>');
+      return h;
+    }).join("\n");
+  }
+
+  function realcarYaml(src) {
+    return src.split("\n").map((linha) => {
+      if (/^\s*#/.test(linha)) return `<span class="tk-co">${escapar(linha)}</span>`;
+      let h = escapar(linha);
+      h = h.replace(/^(\s*-?\s*)([\w.-]+)(:)/, '$1<span class="tk-fn">$2</span>$3');
+      return h;
+    }).join("\n");
+  }
+
+  function dedent(texto) {
+    const linhas = texto.replace(/^\s*\n/, "").replace(/\s+$/, "").split("\n");
+    const recuos = linhas.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length);
+    const min = recuos.length ? Math.min(...recuos) : 0;
+    return linhas.map((l) => l.slice(min)).join("\n");
+  }
+
+  function prepararCodigo() {
+    $$(".codigo").forEach((bloco) => {
+      const code = $("pre code", bloco);
+      if (!code) return;
+      const fonte = dedent(code.textContent);
+      const ling = (code.className.match(/python|bash|terminal|yaml/) || ["texto"])[0];
+      code.innerHTML = ling === "python" ? realcarPython(fonte)
+        : (ling === "bash" || ling === "terminal") ? realcarTerminal(fonte)
+        : ling === "yaml" ? realcarYaml(fonte) : escapar(fonte);
+      code.dataset.fonte = fonte;
+
+      // barra superior com nome do arquivo e botão copiar
+      const barra = document.createElement("div");
+      barra.className = "barra";
+      barra.innerHTML = `<span class="bolinhas"><i></i><i></i><i></i></span><span>${escapar(bloco.dataset.arquivo || ling)}</span><button class="copiar" type="button">copiar</button>`;
+      bloco.prepend(barra);
+      $(".copiar", barra).addEventListener("click", (e) => {
+        const b = e.currentTarget;
+        const ok = () => { b.textContent = "copiado ✓"; setTimeout(() => (b.textContent = "copiar"), 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(fonte).then(ok, () => {});
+        b.blur();
+      });
+
+      // faixas de destaque de linhas: data-destaque="3,5-7"
+      const d = bloco.dataset.destaque;
+      if (d) {
+        const pre = $("pre", bloco);
+        d.split(",").forEach((parte) => {
+          const [a, b] = parte.split("-").map(Number);
+          for (let n = a; n <= (b || a); n++) {
+            const f = document.createElement("div");
+            f.className = "faixa-linha";
+            f.style.top = `calc(1em + ${n - 1} * var(--lh) * 1em)`;
+            pre.appendChild(f);
+          }
+        });
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     2. Interface: barra de ferramentas, painéis e camadas
+     ------------------------------------------------------------------ */
+  const ICONES = {
+    anterior: '<path d="M15 18l-6-6 6-6"/>',
+    proximo: '<path d="M9 18l6-6-6-6"/>',
+    marca: '<path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/>',
+    laser: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    caneta: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+    borracha: '<path d="M20 20H7L3 16a2 2 0 010-2.8L13.2 3a2 2 0 012.8 0L21 8a2 2 0 010 2.8L11 20"/><path d="M6 11l7 7"/>',
+    desfazer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
+    limpar: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+    tema: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
+    menos: '<path d="M4 18L9 6l5 12M5.6 14h6.8"/><path d="M16 12h6"/>',
+    mais: '<path d="M4 18L9 6l5 12M5.6 14h6.8"/><path d="M19 9v6M16 12h6"/>',
+    cheia: '<path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/>',
+    sair: '<path d="M8 3v3a2 2 0 01-2 2H3M21 8h-3a2 2 0 01-2-2V3M3 16h3a2 2 0 012 2v3M16 21v-3a2 2 0 012-2h3"/>',
+    indice: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    ajuda: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  };
+  const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[n]}</svg>`;
+  const CORES = ["#ffd600", "#22c55e", "#ef4444", "#3b82f6", "#a855f7", "#ffffff", "#111111"];
+
+  document.body.insertAdjacentHTML("beforeend", `
+    <div id="progresso"></div>
+    <canvas id="quadro"></canvas>
+    <div id="laser"></div>
+    <div id="cortina" title="Clique ou pressione B para voltar"></div>
+    <div id="ir-para"></div>
+    <nav id="barra" aria-label="Controles da apresentação">
+      <button data-acao="anterior" data-dica="Anterior (←)">${svg("anterior")}</button>
+      <button class="contador" data-acao="indice" data-dica="Ir para slide (G)"></button>
+      <button data-acao="proximo" data-dica="Próximo (→ / espaço)">${svg("proximo")}</button>
+      <span class="sep"></span>
+      <button data-acao="marca" data-dica="Marca-texto (M)">${svg("marca")}</button>
+      <button data-acao="laser" data-dica="Apontador laser (L)">${svg("laser")}</button>
+      <button data-acao="caneta" data-dica="Rabiscar (D)">${svg("caneta")}</button>
+      <span class="cores">${CORES.map((c) => `<button class="cor" data-cor="${c}" style="background:${c}" data-dica="Cor"></button>`).join("")}</span>
+      <button data-acao="borracha" data-dica="Borracha (E)">${svg("borracha")}</button>
+      <button data-acao="desfazer" data-dica="Desfazer (Z)">${svg("desfazer")}</button>
+      <button data-acao="limpar" data-dica="Limpar slide (C)">${svg("limpar")}</button>
+      <span class="sep"></span>
+      <button data-acao="tema" data-dica="Tema: claro / escuro / contraste (T)">${svg("tema")}</button>
+      <button data-acao="menos" data-dica="Diminuir fonte (−)">${svg("menos")}</button>
+      <button data-acao="mais" data-dica="Aumentar fonte (+)">${svg("mais")}</button>
+      <span class="sep"></span>
+      <button data-acao="tela" data-dica="Tela cheia (F)">${svg("cheia")}</button>
+      <button data-acao="ajuda" data-dica="Atalhos (?)">${svg("ajuda")}</button>
+    </nav>
+    <div class="painel" id="painel-indice" role="dialog" aria-label="Índice de slides">
+      <div class="janela">
+        <header><h3>Slides</h3><input type="search" placeholder="Buscar slide…" aria-label="Buscar slide"><button data-fechar aria-label="Fechar">×</button></header>
+        <div class="corpo"><ol class="indice"></ol></div>
+      </div>
+    </div>
+    <div class="painel" id="painel-ajuda" role="dialog" aria-label="Atalhos">
+      <div class="janela">
+        <header><h3>Atalhos de teclado</h3><button data-fechar aria-label="Fechar">×</button></header>
+        <div class="corpo"><table class="atalhos">
+          <tr><td><kbd>→</kbd> <kbd>espaço</kbd> <kbd>PgDn</kbd></td><td>Próximo passo / slide</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>PgUp</kbd></td><td>Passo / slide anterior</td></tr>
+          <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Primeiro / último slide</td></tr>
+          <tr><td>número + <kbd>Enter</kbd></td><td>Ir direto para o slide (ex.: 1 2 Enter)</td></tr>
+          <tr><td><kbd>G</kbd> ou <kbd>I</kbd></td><td>Índice com busca</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Tela cheia</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Marca-texto: selecione um trecho com o mouse. Clique numa marcação para apagá-la.</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Apontador laser</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Rabiscar na tela (cada slide guarda seus rabiscos)</td></tr>
+          <tr><td><kbd>E</kbd></td><td>Borracha (apaga o traço tocado)</td></tr>
+          <tr><td><kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Desfazer último rabisco ou marcação</td></tr>
+          <tr><td><kbd>C</kbd></td><td>Limpar rabiscos e marcações do slide</td></tr>
+          <tr><td><kbd>1</kbd>…<kbd>7</kbd> com ferramenta ativa</td><td>Trocar a cor</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Alternar tema (claro, escuro, alto contraste)</td></tr>
+          <tr><td><kbd>+</kbd> <kbd>−</kbd> <kbd>R</kbd></td><td>Aumentar, diminuir e restaurar a fonte</td></tr>
+          <tr><td><kbd>B</kbd> ou <kbd>.</kbd></td><td>Tela preta (pausa)</td></tr>
+          <tr><td><kbd>O</kbd></td><td>Ocultar / mostrar a barra de ferramentas</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Sair da ferramenta ou fechar painel</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Imprimir / salvar em PDF (um slide por página)</td></tr>
+        </table></div>
+      </div>
+    </div>`);
+
+  const barra = $("#barra");
+  const contador = $(".contador", barra);
+  const progresso = $("#progresso");
+  const btn = (a) => $(`[data-acao="${a}"]`, barra);
+
+  /* ------------------------------------------------------------------
+     3. Navegação e passos (.passo revela itens um a um)
+     ------------------------------------------------------------------ */
+  const passosDe = (i) => $$(".passo", slides[i]);
+
+  function atualizarQuiz(slide) {
+    $$(".quiz", slide).forEach((q) => {
+      const r = $(".resposta", q);
+      q.classList.toggle("revelado", !!r && (!r.classList.contains("passo") || r.classList.contains("visivel")));
+    });
+  }
+
+  function irPara(n, revelarTudo = false) {
+    n = Math.max(0, Math.min(total - 1, n));
+    const antigo = atual;
+    slides.forEach((s, i) => {
+      s.classList.toggle("atual", i === n);
+      s.classList.toggle("anterior", i < n);
+      s.setAttribute("aria-hidden", i === n ? "false" : "true");
+    });
+    if (n !== antigo || revelarTudo) {
+      passosDe(n).forEach((p) => p.classList.toggle("visivel", revelarTudo));
+    }
+    atual = n;
+    slides[n].scrollTop = 0;
+    atualizarQuiz(slides[n]);
+    contador.textContent = `${n + 1} / ${total}`;
+    progresso.style.width = `${((n + 1) / total) * 100}%`;
+    if (location.hash !== `#${n + 1}`) history.replaceState(null, "", `#${n + 1}`);
+    const t = tituloDe(n);
+    document.title = `${t} · ${tituloBase}`;
+    desenharQuadro();
+    $$(".painel ol.indice li").forEach((li, i) => li.classList.toggle("atual", i === n));
+  }
+
+  function proximo() {
+    const oculto = passosDe(atual).find((p) => !p.classList.contains("visivel"));
+    if (oculto) {
+      oculto.classList.add("visivel");
+      atualizarQuiz(slides[atual]);
+      oculto.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } else if (atual < total - 1) irPara(atual + 1);
+  }
+  function anterior() {
+    const visiveis = passosDe(atual).filter((p) => p.classList.contains("visivel"));
+    if (visiveis.length) { visiveis[visiveis.length - 1].classList.remove("visivel"); atualizarQuiz(slides[atual]); }
+    else if (atual > 0) irPara(atual - 1, true);
+  }
+
+  const tituloBase = document.title;
+  function tituloDe(i) {
+    const s = slides[i];
+    if (s.dataset.titulo) return s.dataset.titulo;
+    const h = $("h1, h2, h3", s);
+    return h ? h.textContent.trim().replace(/\s+/g, " ") : `Slide ${i + 1}`;
+  }
+
+  /* ------------------------------------------------------------------
+     4. Índice (ir para slide específico) e ajuda
+     ------------------------------------------------------------------ */
+  const painelIndice = $("#painel-indice");
+  const painelAjuda = $("#painel-ajuda");
+  const listaIndice = $("ol.indice", painelIndice);
+  const buscaIndice = $("input", painelIndice);
+
+  listaIndice.innerHTML = slides.map((s, i) =>
+    `<li class="${s.classList.contains("secao") ? "e-secao" : ""}"><button data-ir="${i}"><span class="n">${i + 1}</span><span class="t">${escapar(tituloDe(i))}</span></button></li>`).join("");
+  listaIndice.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ir]");
+    if (b) { fecharPaineis(); irPara(+b.dataset.ir); }
+  });
+  buscaIndice.addEventListener("input", () => {
+    const q = buscaIndice.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    $$("li", listaIndice).forEach((li) => {
+      const t = li.textContent.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      li.hidden = q && !t.includes(q);
+    });
+  });
+  buscaIndice.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { const li = $$("li", listaIndice).find((l) => !l.hidden); if (li) $("button", li).click(); }
+    if (e.key === "Escape") fecharPaineis();
+    e.stopPropagation();
+  });
+
+  function abrirPainel(p) {
+    fecharPaineis();
+    p.classList.add("aberto");
+    if (p === painelIndice) {
+      buscaIndice.value = ""; buscaIndice.dispatchEvent(new Event("input"));
+      setTimeout(() => { buscaIndice.focus(); const li = $$("li", listaIndice)[atual]; if (li) li.scrollIntoView({ block: "center" }); }, 30);
+    }
+  }
+  function fecharPaineis() { $$(".painel").forEach((p) => p.classList.remove("aberto")); }
+  $$(".painel").forEach((p) => p.addEventListener("click", (e) => { if (e.target === p || e.target.closest("[data-fechar]")) fecharPaineis(); }));
+  const painelAberto = () => $$(".painel").some((p) => p.classList.contains("aberto"));
+
+  /* ------------------------------------------------------------------
+     5. Ferramentas: marca-texto, apontador, caneta, borracha
+     ------------------------------------------------------------------ */
+  let ferramenta = null;                 // "marca" | "laser" | "caneta" | "borracha" | null
+  let corCaneta = ler("cor-caneta") || "#ef4444";
+  let corMarca = ler("cor-marca") || "#ffd600";
+  const historico = slides.map(() => []); // ações por slide, para desfazer
+  const tracos = slides.map(() => []);    // rabiscos por slide
+
+  function usarFerramenta(f) {
+    ferramenta = ferramenta === f ? null : f;
+    document.body.classList.remove("modo-marcatexto", "modo-apontador", "modo-caneta", "modo-borracha");
+    if (ferramenta === "marca") document.body.classList.add("modo-marcatexto");
+    if (ferramenta === "laser") document.body.classList.add("modo-apontador");
+    if (ferramenta === "caneta") document.body.classList.add("modo-caneta");
+    if (ferramenta === "borracha") document.body.classList.add("modo-borracha");
+    ["marca", "laser", "caneta", "borracha"].forEach((a) => btn(a).classList.toggle("ativo", ferramenta === a));
+    $(".cores", barra).classList.toggle("aberto", ferramenta === "marca" || ferramenta === "caneta");
+    marcarCorAtiva();
+    document.body.classList.toggle("barra-visivel", !!ferramenta);
+  }
+  function marcarCorAtiva() {
+    const c = ferramenta === "marca" ? corMarca : corCaneta;
+    $$(".cor", barra).forEach((b) => b.classList.toggle("ativo", b.dataset.cor === c));
+  }
+  function escolherCor(c) {
+    if (ferramenta === "marca") { corMarca = c; salvar("cor-marca", c); }
+    else { corCaneta = c; salvar("cor-caneta", c); }
+    marcarCorAtiva();
+  }
+
+  // --- Marca-texto: envolve o texto selecionado em <mark class="marca">
+  function marcarSelecao() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return false;
+    const range = sel.getRangeAt(0);
+    if (!slides[atual].contains(range.commonAncestorContainer)) return false;
+    const raiz = range.commonAncestorContainer.nodeType === 3 ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer;
+    const walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (range.intersectsNode(n) && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
+    });
+    const nos = [];
+    while (walker.nextNode()) nos.push(walker.currentNode);
+    const criadas = [];
+    nos.forEach((no) => {
+      const ini = no === range.startContainer ? range.startOffset : 0;
+      const fim = no === range.endContainer ? range.endOffset : no.length;
+      if (ini >= fim) return;
+      let alvo = no;
+      if (ini > 0) alvo = alvo.splitText(ini);
+      if (fim - ini < alvo.length) alvo.splitText(fim - ini);
+      const m = document.createElement("mark");
+      m.className = "marca";
+      m.style.setProperty("--cor-marca", corMarca);
+      alvo.parentNode.insertBefore(m, alvo);
+      m.appendChild(alvo);
+      criadas.push(m);
+    });
+    sel.removeAllRanges();
+    if (criadas.length) historico[atual].push({ tipo: "marca", els: criadas });
+    return criadas.length > 0;
+  }
+  function desmarcar(m) {
+    const pai = m.parentNode;
+    if (!pai) return;
+    while (m.firstChild) pai.insertBefore(m.firstChild, m);
+    pai.removeChild(m);
+    pai.normalize();
+  }
+  document.addEventListener("mouseup", () => { if (ferramenta === "marca") marcarSelecao(); });
+  document.addEventListener("touchend", () => { if (ferramenta === "marca") setTimeout(marcarSelecao, 10); });
+  document.addEventListener("click", (e) => {
+    if (ferramenta !== "marca") return;
+    const m = e.target.closest("mark.marca");
+    if (m && window.getSelection().isCollapsed) desmarcar(m);
+  });
+
+  // --- Apontador laser
+  const laser = $("#laser");
+  document.addEventListener("pointermove", (e) => {
+    if (ferramenta === "laser") { laser.style.left = e.clientX + "px"; laser.style.top = e.clientY + "px"; }
+  });
+
+  // --- Caneta (canvas por cima do slide; coordenadas normalizadas)
+  const quadro = $("#quadro");
+  const ctx = quadro.getContext("2d");
+  let tracoAtual = null;
+
+  function ajustarQuadro() {
+    const dpr = window.devicePixelRatio || 1;
+    quadro.width = innerWidth * dpr; quadro.height = innerHeight * dpr;
+    quadro.style.width = innerWidth + "px"; quadro.style.height = innerHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    desenharQuadro();
+  }
+  function desenharTraco(t) {
+    const W = innerWidth, H = innerHeight, p = t.pts;
+    if (!p.length) return;
+    ctx.strokeStyle = t.cor; ctx.fillStyle = t.cor;
+    ctx.lineWidth = t.w * W; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0] * W, p[0][1] * H, (t.w * W) / 2, 0, Math.PI * 2); ctx.fill(); return; }
+    ctx.beginPath();
+    ctx.moveTo(p[0][0] * W, p[0][1] * H);
+    for (let i = 1; i < p.length - 1; i++) {
+      const mx = ((p[i][0] + p[i + 1][0]) / 2) * W, my = ((p[i][1] + p[i + 1][1]) / 2) * H;
+      ctx.quadraticCurveTo(p[i][0] * W, p[i][1] * H, mx, my);
+    }
+    ctx.lineTo(p[p.length - 1][0] * W, p[p.length - 1][1] * H);
+    ctx.stroke();
+  }
+  function desenharQuadro() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    (tracos[atual] || []).forEach(desenharTraco);
+  }
+  function apagarPerto(x, y) {
+    const raio = 18, lista = tracos[atual];
+    for (let i = lista.length - 1; i >= 0; i--) {
+      if (lista[i].pts.some(([px, py]) => Math.hypot(px * innerWidth - x, py * innerHeight - y) < raio)) {
+        const [removido] = lista.splice(i, 1);
+        historico[atual].push({ tipo: "apagou", traco: removido, pos: i });
+      }
+    }
+    desenharQuadro();
+  }
+  quadro.addEventListener("pointerdown", (e) => {
+    quadro.setPointerCapture(e.pointerId);
+    if (ferramenta === "borracha") { apagarPerto(e.clientX, e.clientY); tracoAtual = "borracha"; return; }
+    const largura = (e.pointerType === "pen" && e.pressure ? 2 + e.pressure * 4 : 4) / 1280;
+    tracoAtual = { cor: corCaneta, w: largura, pts: [[e.clientX / innerWidth, e.clientY / innerHeight]] };
+    tracos[atual].push(tracoAtual);
+    desenharQuadro();
+  });
+  quadro.addEventListener("pointermove", (e) => {
+    if (!tracoAtual) return;
+    if (tracoAtual === "borracha") { apagarPerto(e.clientX, e.clientY); return; }
+    tracoAtual.pts.push([e.clientX / innerWidth, e.clientY / innerHeight]);
+    desenharQuadro();
+  });
+  const finalizarTraco = () => {
+    if (tracoAtual && tracoAtual !== "borracha") historico[atual].push({ tipo: "traco", traco: tracoAtual });
+    tracoAtual = null;
+  };
+  quadro.addEventListener("pointerup", finalizarTraco);
+  quadro.addEventListener("pointercancel", finalizarTraco);
+  window.addEventListener("resize", ajustarQuadro);
+
+  function desfazer() {
+    const acao = historico[atual].pop();
+    if (!acao) return;
+    if (acao.tipo === "traco") { const i = tracos[atual].indexOf(acao.traco); if (i > -1) tracos[atual].splice(i, 1); }
+    if (acao.tipo === "apagou") tracos[atual].splice(acao.pos, 0, acao.traco);
+    if (acao.tipo === "marca") acao.els.forEach(desmarcar);
+    desenharQuadro();
+  }
+  function limparSlide() {
+    tracos[atual].length = 0;
+    historico[atual].length = 0;
+    $$("mark.marca", slides[atual]).forEach(desmarcar);
+    desenharQuadro();
+  }
+
+  /* ------------------------------------------------------------------
+     6. Tema, fonte, tela cheia, tela preta
+     ------------------------------------------------------------------ */
+  const TEMAS = ["claro", "escuro", "contraste"];
+  function aplicarTema(t) {
+    if (t === "claro") document.documentElement.removeAttribute("data-tema");
+    else document.documentElement.setAttribute("data-tema", t);
+    salvar("tema", t);
+  }
+  function proximoTema() {
+    const t = document.documentElement.getAttribute("data-tema") || "claro";
+    aplicarTema(TEMAS[(TEMAS.indexOf(t) + 1) % TEMAS.length]);
+  }
+  let escala = parseFloat(ler("escala")) || 1;
+  function aplicarEscala(v) {
+    escala = Math.round(Math.max(0.6, Math.min(2, v)) * 10) / 10;
+    document.documentElement.style.setProperty("--escala", escala);
+    salvar("escala", escala);
+  }
+  function telaCheia() {
+    if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement);
+    else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }
+  document.addEventListener("fullscreenchange", () => {
+    const b = btn("tela");
+    b.innerHTML = svg(document.fullscreenElement ? "sair" : "cheia");
+    b.dataset.dica = document.fullscreenElement ? "Sair da tela cheia (F)" : "Tela cheia (F)";
+  });
+  const cortina = $("#cortina");
+  cortina.addEventListener("click", () => cortina.classList.remove("ativo"));
+
+  /* ------------------------------------------------------------------
+     7. Eventos: botões, teclado, toque
+     ------------------------------------------------------------------ */
+  barra.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    b.blur();
+    if (b.dataset.cor) return escolherCor(b.dataset.cor);
+    ({
+      anterior, proximo,
+      indice: () => abrirPainel(painelIndice),
+      ajuda: () => abrirPainel(painelAjuda),
+      marca: () => usarFerramenta("marca"),
+      laser: () => usarFerramenta("laser"),
+      caneta: () => usarFerramenta("caneta"),
+      borracha: () => usarFerramenta("borracha"),
+      desfazer, limpar: limparSlide,
+      tema: proximoTema,
+      menos: () => aplicarEscala(escala - 0.1),
+      mais: () => aplicarEscala(escala + 0.1),
+      tela: telaCheia,
+    }[b.dataset.acao] || (() => {}))();
+  });
+
+  const irParaBox = $("#ir-para");
+  let numero = "", timerNumero;
+  function digitarNumero(d) {
+    numero += d;
+    irParaBox.textContent = `ir para ${numero}`;
+    irParaBox.classList.add("ativo");
+    clearTimeout(timerNumero);
+    timerNumero = setTimeout(() => { numero = ""; irParaBox.classList.remove("ativo"); }, 2500);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea, [contenteditable]")) return;
+    if (painelAberto()) { if (e.key === "Escape") fecharPaineis(); return; }
+    const k = e.key;
+
+    if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === "z") { e.preventDefault(); return desfazer(); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // cores com 1-7 quando uma ferramenta de cor estiver ativa
+    if ((ferramenta === "caneta" || ferramenta === "marca") && /^[1-7]$/.test(k) && !numero) { escolherCor(CORES[+k - 1]); return; }
+    if (/^[0-9]$/.test(k)) { digitarNumero(k); return; }
+    if (k === "Enter" && numero) { irPara(parseInt(numero, 10) - 1); numero = ""; irParaBox.classList.remove("ativo"); return; }
+
+    switch (k) {
+      case "ArrowRight": case "ArrowDown": case "PageDown": case " ": case "Enter": case "n": case "N":
+        e.preventDefault(); proximo(); break;
+      case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace": case "p": case "P":
+        e.preventDefault(); anterior(); break;
+      case "Home": irPara(0); break;
+      case "End": irPara(total - 1, true); break;
+      case "f": case "F": telaCheia(); break;
+      case "m": case "M": usarFerramenta("marca"); break;
+      case "l": case "L": usarFerramenta("laser"); break;
+      case "d": case "D": usarFerramenta("caneta"); break;
+      case "e": case "E": usarFerramenta("borracha"); break;
+      case "z": case "Z": desfazer(); break;
+      case "c": case "C": limparSlide(); break;
+      case "t": case "T": proximoTema(); break;
+      case "+": case "=": aplicarEscala(escala + 0.1); break;
+      case "-": case "_": aplicarEscala(escala - 0.1); break;
+      case "r": case "R": aplicarEscala(1); break;
+      case "g": case "G": case "i": case "I": abrirPainel(painelIndice); break;
+      case "?": case "h": case "H": abrirPainel(painelAjuda); break;
+      case "b": case "B": case ".": cortina.classList.toggle("ativo"); break;
+      case "o": case "O": document.body.classList.toggle("barra-oculta"); break;
+      case "Escape":
+        if (cortina.classList.contains("ativo")) cortina.classList.remove("ativo");
+        else if (ferramenta) usarFerramenta(ferramenta);
+        break;
+    }
+  });
+
+  // deslizar o dedo para trocar de slide (tablet/celular)
+  let toqueX = null, toqueY = null;
+  deck.addEventListener("touchstart", (e) => { if (!ferramenta) { toqueX = e.touches[0].clientX; toqueY = e.touches[0].clientY; } }, { passive: true });
+  deck.addEventListener("touchend", (e) => {
+    if (toqueX === null) return;
+    const dx = e.changedTouches[0].clientX - toqueX, dy = e.changedTouches[0].clientY - toqueY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? proximo : anterior)();
+    toqueX = null;
+  }, { passive: true });
+
+  window.addEventListener("hashchange", () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (!isNaN(n) && n - 1 !== atual) irPara(n - 1, true);
+  });
+
+  /* ------------------------------------------------------------------
+     8. Início
+     ------------------------------------------------------------------ */
+  prepararCodigo();
+  // pirâmides: informa a cada nível sua posição para o CSS alinhar as laterais
+  $$(".piramide").forEach((p) => {
+    const niveis = $$(":scope > .nivel", p);
+    niveis.forEach((n, i) => { n.style.setProperty("--i", i); n.style.setProperty("--n", niveis.length); });
+  });
+  aplicarTema(ler("tema") || "claro");
+  aplicarEscala(escala);
+  ajustarQuadro();
+  const inicial = parseInt(location.hash.slice(1), 10);
+  atual = -1;
+  irPara(isNaN(inicial) ? 0 : inicial - 1, !isNaN(inicial) && inicial > 1);
+
+  // API mínima para o console (útil para depurar ou para outras páginas)
+  window.Slides = { irPara: (n) => irPara(n - 1), proximo, anterior, total };
+})();
+
+</script>
+</body>
+</html>
