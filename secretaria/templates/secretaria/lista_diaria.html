@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="page-heading"><a class="back-link" href="{% url 'secretaria:painel' %}">← Painel</a><p class="kicker">ORGANIZAÇÃO DO TRANSPORTE</p><h2>Lista diária</h2></div>
+<form method="get" class="search-form"><label>Data<input class="campo" type="date" name="data" value="{{ dia }}"></label><button class="btn" type="submit">Consultar</button></form>
+<section class="card"><h3>→ Ida ({{ ida.count }})</h3>{% for f in ida %}<div class="row"><span>{{ f.passageiro.nome }}</span><b>{{ f.passageiro.telefone }}</b><small>{{ f.origem }} → {{ f.destino }}</small></div>{% empty %}<p class="empty">Nenhuma confirmação de ida.</p>{% endfor %}</section>
+<section class="card"><h3>← Volta ({{ volta.count }})</h3>{% for f in volta %}<div class="row"><span>{{ f.passageiro.nome }}</span><b>{{ f.passageiro.telefone }}</b><small>{{ f.origem }} → {{ f.destino }}</small></div>{% empty %}<p class="empty">Nenhuma confirmação de volta.</p>{% endfor %}</section>
+{% endblock %}
