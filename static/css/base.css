@@ -63,3 +63,73 @@ body { font-family: Inter, system-ui, sans-serif; background: #dfe1dc; color: va
 .header.centro h1 { text-align: center; }
 .circle.vazio { visibility: hidden; }
 
+
+/* GoBus · páginas de entrada e secretaria */
+.welcome { padding: 36px 4px 20px; text-align: center; }
+.brand-mark { display:grid; place-items:center; width:76px; height:76px; margin:12px auto 24px; border-radius:24px; background:#e3e9fa; font-size:2.5rem; }
+.welcome h1 { margin:8px 0; font-size:2.7rem; letter-spacing:-.06em; }
+.welcome-text { max-width:300px; margin:0 auto 26px; color:var(--muted); font-size:.95rem; line-height:1.55; }
+.welcome-actions { max-width:350px; margin:auto; }
+.welcome-foot { margin-top:28px; color:var(--muted); font-size:.7rem; }
+.auth-card { padding:22px; background:#fff; border-radius:22px; box-shadow:0 4px 18px rgba(27,37,102,.08); }
+.auth-card h2,.page-heading h2,.admin-top h2 { margin:8px 0; font-size:1.45rem; }
+.auth-card form label { display:block; margin:14px 0; font-size:.78rem; font-weight:700; }
+.campo { display:block; width:100%; margin-top:7px; padding:12px; border:1px solid #d7dbea; border-radius:12px; background:#fff; color:var(--txt); font:inherit; font-size:.85rem; }
+textarea.campo { min-height:90px; resize:vertical; }
+.auth-card small { display:block; margin-top:5px; color:var(--muted); font-size:.7rem; font-weight:400; }
+.auth-bottom { margin-top:16px; text-align:center; font-size:.78rem; color:var(--muted); }
+.auth-bottom a,.text-link { color:var(--blue); font-weight:700; }
+.field-error,.errorlist { display:block; margin-top:5px; color:var(--err); font-size:.75rem; }
+.alert { margin:0 0 12px; padding:12px 14px; border-radius:12px; background:var(--info-bg); font-size:.8rem; }
+.alert.success { background:var(--ok-bg); color:var(--ok); }
+.alert.error,.alert.warning { background:var(--err-bg); color:var(--err); }
+.alert.info { background:var(--info-bg); }
+.admin-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin:6px 0 18px; }
+.btn.small { width:auto; display:inline-block; margin:0; padding:9px 13px; font-size:.72rem; }
+.btn.danger { background:#991b1b; }
+.stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.stat { padding:16px; background:#fff; border-radius:16px; box-shadow:0 3px 12px rgba(27,37,102,.06); }
+.stat strong { display:block; color:var(--blue); font-size:1.7rem; }
+.stat span { display:block; margin-top:4px; color:var(--muted); font-size:.72rem; }
+.section-title { margin:22px 0 12px; font-size:1rem; }
+.admin-links { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+.admin-links a { display:flex; flex-direction:column; gap:4px; min-height:116px; padding:14px; background:#fff; border:1px solid #e4e6ee; border-radius:16px; }
+.admin-links a span { font-size:1.4rem; }
+.admin-links a b { font-size:.82rem; }
+.admin-links a small { color:var(--muted); font-size:.68rem; line-height:1.35; }
+.page-heading { margin:4px 0 16px; }
+.back-link { display:inline-block; margin-bottom:14px; color:var(--blue); font-size:.8rem; font-weight:700; }
+.list-actions { margin-bottom:14px; }
+.record-card { margin-bottom:12px; padding:15px; background:#fff; border-radius:17px; box-shadow:0 3px 12px rgba(27,37,102,.06); }
+.record-main b { display:block; margin-bottom:5px; font-size:.88rem; }
+.record-main small { display:block; margin:4px 0; color:var(--muted); font-size:.72rem; line-height:1.4; }
+.record-title { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.record-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; padding-top:10px; border-top:1px solid #edf0f5; font-size:.75rem; font-weight:700; }
+.record-actions a { color:var(--blue); }
+.record-actions .danger-link { color:var(--err); }
+.search-form { display:grid; gap:8px; margin-bottom:14px; }
+.search-form .btn { margin:0; }
+.approval-actions { display:flex; gap:8px; margin-top:12px; }
+.approval-actions form { flex:1; }
+.approval-actions .btn { width:100%; }
+.declaration { margin-top:24px; padding:28px 22px; background:#fff; color:#222; font-family:Georgia,serif; line-height:1.8; }
+.declaration h1 { margin:35px 0; text-align:center; font-size:1.2rem; }
+.declaration p { margin:18px 0; }
+.declaration-brand { text-align:center; font-weight:bold; }
+.signature { margin-top:55px!important; text-align:right; }
+.signature-line { width:80%; margin:60px auto 0; padding-top:8px; border-top:1px solid #444; text-align:center; font-size:.8rem; }
+.no-print { display:block; }
+@media print { body { background:white; } .app { max-width:none; padding:0; } .content { padding:0; } .no-print, .header, .messages { display:none!important; } .declaration { box-shadow:none; margin:0; padding:25mm; } }
+
+.notice-home { margin:18px 0; text-align:left; }
+.notice-home p { margin:7px 0; line-height:1.4; }
+@media (min-width:700px) {
+  .app { max-width:1100px; padding-bottom:30px; }
+  .content { padding:28px 36px; }
+  .welcome { max-width:620px; margin:35px auto; }
+  .stats { grid-template-columns:repeat(4,1fr); }
+  .admin-links { grid-template-columns:repeat(3,1fr); }
+  .search-form { grid-template-columns:2fr 1fr auto; align-items:end; }
+  .record-card { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+  .record-actions { border:0; padding:0; margin:0; white-space:nowrap; }
+}
