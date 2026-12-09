@@ -24,15 +24,15 @@ class FrequenciaInline(admin.TabularInline):
 
 @admin.register(Passageiro)
 class PassageiroAdmin(admin.ModelAdmin):
-    list_display = ("nome", "cpf", "vinculo", "situacao", "usuario")
-    list_filter = ("vinculo", "situacao")
+    list_display = ("nome", "cpf", "vinculo", "situacao", "onibus", "usuario")
+    list_filter = ("vinculo", "situacao", "onibus")
     search_fields = ("nome", "cpf")
     inlines = [FrequenciaInline]
 
 
 @admin.register(Frequencia)
 class FrequenciaAdmin(admin.ModelAdmin):
-    list_display = ("passageiro", "data", "tipo")
+    list_display = ("passageiro", "data", "tipo", "origem", "destino")
     list_filter = ("tipo", "data")
 
 
